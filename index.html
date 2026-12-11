@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>Baromètre & Booking 2026 — 11/12/2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  /* ── Thème sombre (défaut) ── */
+  :root {
+    --bg:#000;--bg-card:#111;--bg-card2:#1a1a1a;--bg-bar:#222;--bg-hover:#151515;
+    --fg:#fff;--fg-sub:#ddd;--fg-muted:#aaa;--fg-dim:#888;--fg-dim2:#666;
+    --border:rgba(255,255,255,0.15);--border2:#222;--border3:#1a1a1a;
+    --modal-bg:rgba(0,0,0,.75);--spinner-c:#222;
+    --tab-active-bg:#111;--tab-hover-fg:#ddd;
+    --toggle-bg:#1e1e1e;--toggle-border:rgba(255,255,255,.2);--toggle-fg:#aaa;
+    --bar-track:rgba(255,255,255,.06);--axis-border:rgba(255,255,255,.15);
+  }
+  /* ── Thème clair (préférence navigateur) ── */
+  @media(prefers-color-scheme:light){
+    :root:not([data-theme="dark"]){
+      --bg:#f4f4f4;--bg-card:#ffffff;--bg-card2:#efefef;--bg-bar:#ddd;--bg-hover:#f9f9f9;
+      --fg:#1a1a1a;--fg-sub:#2a2a2a;--fg-muted:#555;--fg-dim:#666;--fg-dim2:#999;
+      --border:rgba(0,0,0,0.13);--border2:#e0e0e0;--border3:#ebebeb;
+      --modal-bg:rgba(0,0,0,.45);--spinner-c:#ddd;
+      --tab-active-bg:#fff;--tab-hover-fg:#222;
+      --toggle-bg:#e8e8e8;--toggle-border:rgba(0,0,0,.15);--toggle-fg:#555;
+      --bar-track:rgba(0,0,0,.04);--axis-border:rgba(0,0,0,.12);
+    }
+  }
+  /* ── Forçage manuel ── */
+  html[data-theme="light"]{
+    --bg:#f4f4f4;--bg-card:#ffffff;--bg-card2:#efefef;--bg-bar:#ddd;--bg-hover:#f9f9f9;
+    --fg:#1a1a1a;--fg-sub:#2a2a2a;--fg-muted:#555;--fg-dim:#666;--fg-dim2:#999;
+    --border:rgba(0,0,0,0.13);--border2:#e0e0e0;--border3:#ebebeb;
+    --modal-bg:rgba(0,0,0,.45);--spinner-c:#ddd;
+    --tab-active-bg:#fff;--tab-hover-fg:#222;
+    --toggle-bg:#e8e8e8;--toggle-border:rgba(0,0,0,.15);--toggle-fg:#555;
+    --bar-track:rgba(0,0,0,.04);--axis-border:rgba(0,0,0,.12);
+  }
+  html[data-theme="dark"]{
+    --bg:#000;--bg-card:#111;--bg-card2:#1a1a1a;--bg-bar:#222;--bg-hover:#151515;
+    --fg:#fff;--fg-sub:#ddd;--fg-muted:#aaa;--fg-dim:#888;--fg-dim2:#666;
+    --border:rgba(255,255,255,0.15);--border2:#222;--border3:#1a1a1a;
+    --modal-bg:rgba(0,0,0,.75);--spinner-c:#222;
+    --tab-active-bg:#111;--tab-hover-fg:#ddd;
+    --toggle-bg:#1e1e1e;--toggle-border:rgba(255,255,255,.2);--toggle-fg:#aaa;
+    --bar-track:rgba(255,255,255,.06);--axis-border:rgba(255,255,255,.15);
+  }
+  body{font-family:Arial,sans-serif;margin:0;padding:0;background:var(--bg);color:var(--fg);transition:background .2s,color .2s;}
+  *{box-sizing:border-box;}
+  .tab-bar{display:flex;align-items:center;border-bottom:1px solid var(--border);padding:12px 20px 0;max-width:960px;margin:0 auto;gap:2px;flex-wrap:wrap;}
+  .tab-btn{padding:8px 20px;font-size:13px;font-family:Arial,sans-serif;cursor:pointer;border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;background:transparent;color:var(--fg-muted);margin-bottom:-1px;transition:all .15s;}
+  .tab-btn.active{background:var(--tab-active-bg);color:var(--fg);border-color:var(--border);}
+  .tab-btn:not(.active):hover{color:var(--tab-hover-fg);}
+  .theme-toggle{margin-left:auto;margin-bottom:4px;padding:5px 10px;font-size:14px;font-family:Arial,sans-serif;cursor:pointer;border:1px solid var(--toggle-border);border-radius:20px;background:var(--toggle-bg);color:var(--toggle-fg);transition:all .2s;line-height:1;flex-shrink:0;}
+  .theme-toggle:hover{opacity:.8;}
+  .tab-pane{display:none;padding:20px;max-width:960px;margin:0 auto;}
+  .tab-pane.active{display:block;}
+  .slabel{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-dim);margin:20px 0 10px;}
+  .kpi-grid{display:grid;gap:10px;}
+  .kpi{background:var(--bg-card);border-radius:8px;padding:14px 16px;border-left:3px solid var(--bg-bar);}
+  .kpi.pos{border-left-color:#5f9613;}.kpi.neg{border-left-color:#fb0909;}.kpi.warn{border-left-color:#db8814;}.kpi.neu{border-left-color:#4d7cfe;}
+  .kpi-g{font-size:11px;color:var(--fg-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+  .kpi-v{font-size:20px;font-weight:600;color:var(--fg);line-height:1;margin-bottom:5px;}
+  .kpi-s{font-size:12px;color:var(--fg-dim);display:flex;align-items:center;gap:6px;}
+  .pill{font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;}
+  .pill.pos{background:rgba(95,150,19,.2);color:#5f9613;}.pill.neg{background:rgba(251,9,9,.15);color:#fb0909;}.pill.warn{background:rgba(219,136,20,.15);color:#db8814;}
+  .pipe-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .pipe-card{background:var(--bg-card);border-radius:8px;padding:14px 16px;}
+  .pipe-name{font-size:13px;font-weight:600;color:var(--fg);margin-bottom:12px;}
+  .pmrow{display:grid;grid-template-columns:52px 1fr 50px;align-items:center;gap:8px;margin-bottom:7px;font-size:12px;}
+  .pml{color:var(--fg-dim);}.bt{height:3px;background:var(--bg-bar);border-radius:2px;overflow:hidden;margin-bottom:2px;}
+  .bf{height:100%;border-radius:2px;}.bf.t{background:#4d7cfe;}.bf.p{background:#5f9613;}
+  .pv{color:var(--fg-dim);text-align:right;font-size:11px;}
+  .chart-grid{display:grid;grid-template-columns:2fr 1fr;gap:10px;}
+  .cc{background:var(--bg-card);border-radius:8px;padding:16px;}
+  .ct{font-size:13px;font-weight:600;color:var(--fg);margin-bottom:3px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .cs{font-size:11px;color:var(--fg-dim);margin-bottom:12px;}
+  .cw{position:relative;height:220px;}
+  .leg{display:flex;gap:12px;flex-wrap:wrap;}
+  .li2{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--fg-dim);}
+  .ld{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+  .tcard{background:var(--bg-card);border-radius:8px;overflow:hidden;}
+  .th,.tr{display:grid;gap:6px;padding:8px 14px;font-size:12px;}
+  .th{background:var(--bg-card2);color:var(--fg-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border2);}
+  .tr{border-bottom:1px solid var(--border3);color:var(--fg-sub);}.tr:last-child{border-bottom:none;}.tr:hover{background:var(--bg-hover);}
+  .nr{text-align:right;font-variant-numeric:tabular-nums;}
+  .modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:var(--modal-bg);z-index:1000;align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:24px;max-width:680px;width:90%;max-height:85vh;overflow-y:auto;}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .modal-title{font-size:15px;font-weight:600;color:var(--fg);}
+  .modal-close{background:none;border:none;color:var(--fg-dim);font-size:20px;cursor:pointer;padding:0 4px;line-height:1;}
+  .modal-close:hover{color:var(--fg);}
+  .modal-kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
+  .pipe-name-btn{background:none;border:none;color:var(--fg);font-size:13px;font-weight:600;cursor:pointer;padding:0;text-align:left;text-decoration:underline dotted var(--border);transition:color .15s;}
+  .pipe-name-btn:hover{color:#5f9613;}
+  .spinner-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0;gap:14px;}
+  .spinner{width:32px;height:32px;border:2px solid var(--spinner-c);border-top-color:#5f9613;border-radius:50%;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .stxt{font-size:12px;color:var(--fg-dim);}
+  .ebox{background:var(--bg-card);border:1px solid #fb0909;border-radius:8px;padding:20px;max-width:480px;margin:20px auto;}
+  .ebox h3{color:#fb0909;margin-bottom:8px;font-size:14px;}
+  .ebox p{font-size:13px;color:var(--fg-muted);line-height:1.7;}
+  .ebox code{display:block;margin-top:8px;background:var(--bg);padding:10px 12px;border-radius:6px;font-size:12px;color:#5f9613;}
+  @media(max-width:800px){.pipe-row,.chart-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('barometre',this)">📊 Baromètre délais</button>
+  <button class="tab-btn" onclick="switchTab('mois',this)">📅 Booking / Revenu - Monthly</button>
+  <button class="tab-btn" onclick="switchTab('booking',this)">💼 Booking YTD</button>
+  <button class="tab-btn" onclick="switchTab('revenu',this)">📈 Revenu YTD</button>
+  <button class="tab-btn" onclick="switchTab('occup',this)">👥 Occupation formateurs</button>
+  <button class="tab-btn" onclick="switchTab('proj',this)">🔭 Projection fin d'année</button>
+  <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Basculer dark / light">🌙</button>
+</div>
+
+<!-- ONGLET 1 : BAROMETRE -->
+<div class="tab-pane active" id="tab-barometre">
+  <div style="max-width:900px;margin:0 auto;">
+    <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+      <h2 style="margin:0;font-size:18px;color:var(--fg);">Baromètre des délais de formation</h2>
+      <span style="font-size:13px;color:var(--fg-muted);">Mise à jour : 11/12/2026</span>
+    </div>
+    
+    <div style="display:flex;gap:0;align-items:stretch;border-radius:8px;overflow:hidden;border:0.5px solid rgba(255,255,255,0.15);margin-bottom:8px;">
+      <div style="flex:1;padding:8px 10px;text-align:center;font-size:12px;border-right:0.5px solid rgba(255,255,255,0.15);background:rgba(93,138,30,0.13);">
+        <div style="font-weight:600;color:#5d8a1e;margin-bottom:4px;">Dans les délais</div>
+        <div style="font-size:11px;color:var(--fg-muted);">0 j → 29 j</div>
+      </div>
+      <div style="flex:1;padding:8px 10px;text-align:center;font-size:12px;border-right:0.5px solid rgba(255,255,255,0.15);background:rgba(192,122,24,0.13);">
+        <div style="font-weight:600;color:#c07a18;margin-bottom:4px;">Délais importants</div>
+        <div style="font-size:11px;color:var(--fg-muted);">30 j → 59 j</div>
+      </div>
+      <div style="flex:1;padding:8px 10px;text-align:center;font-size:12px;background:rgba(176,48,48,0.13);">
+        <div style="font-weight:600;color:#b03030;margin-bottom:4px;">Délais critiques</div>
+        <div style="font-size:11px;color:var(--fg-muted);">≥ 60 j</div>
+      </div>
+    </div>
+    <div style="width:100%;padding:4px 0 8px;"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><span style="background:rgba(93,138,30,0.13);color:#5d8a1e;border:0.5px solid rgba(93,138,30,0.35);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;">2 dans les délais</span><span style="background:rgba(192,122,24,0.13);color:#c07a18;border:0.5px solid rgba(192,122,24,0.35);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;">5 importants</span><span style="background:rgba(176,48,48,0.13);color:#b03030;border:0.5px solid rgba(176,48,48,0.35);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;">1 critique</span><span style="background:var(--bar-track,rgba(0,0,0,.05));color:var(--fg-muted,#666);border-radius:8px;padding:6px 12px;font-size:13px;">Moyenne 33 j</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,200px);justify-content:start;gap:8px;align-items:start;margin-top:14px;"><div style="min-width:0;"><div style="display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0 0 10px;"><span style="width:10px;height:10px;border-radius:50%;background:#1f78e0;align-self:center;"></span><span style="font-size:15px;font-weight:600;color:var(--fg,#222);">INFRA</span></div><div style="display:flex;flex-direction:column;gap:8px;"><div style="background:rgba(31,120,224,0.08);border:2px solid #1f78e0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:200px;aspect-ratio:1/1;box-sizing:border-box;padding:10px;text-align:center;"><svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-label="30 jours"><circle cx="44" cy="44" r="34" fill="none" stroke="var(--bar-track,rgba(0,0,0,.07))" stroke-width="8"/><circle cx="44" cy="44" r="34" fill="none" stroke="#c07a18" stroke-width="8" stroke-linecap="round" stroke-dasharray="106.8 213.6" transform="rotate(-90 44 44)"/><line x1="44.0" y1="72.0" x2="44.0" y2="84.0" stroke="var(--fg-dim,#888)" stroke-width="1.5"/><text x="44" y="46" text-anchor="middle" font-size="20" font-weight="600" fill="var(--fg,#222)" font-family="inherit">30</text><text x="44" y="60" text-anchor="middle" font-size="11" fill="var(--fg-muted,#777)" font-family="inherit">jours</text></svg><div style="font-size:13px;font-weight:600;margin-top:4px;max-width:100%;color:var(--fg-sub,#333);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="Infra by MENSURA">Infra by MENSURA</div><span style="display:inline-block;font-size:11px;padding:2px 10px;border-radius:20px;margin-top:6px;background:rgba(192,122,24,0.18);border:0.5px solid rgba(192,122,24,0.55);color:#c07a18;font-weight:600;">Importants</span></div><div style="background:rgba(31,120,224,0.08);border:2px solid #1f78e0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:200px;aspect-ratio:1/1;box-sizing:border-box;padding:10px;text-align:center;"><svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-label="30 jours"><circle cx="44" cy="44" r="34" fill="none" stroke="var(--bar-track,rgba(0,0,0,.07))" stroke-width="8"/><circle cx="44" cy="44" r="34" fill="none" stroke="#c07a18" stroke-width="8" stroke-linecap="round" stroke-dasharray="106.8 213.6" transform="rotate(-90 44 44)"/><line x1="44.0" y1="72.0" x2="44.0" y2="84.0" stroke="var(--fg-dim,#888)" stroke-width="1.5"/><text x="44" y="46" text-anchor="middle" font-size="20" font-weight="600" fill="var(--fg,#222)" font-family="inherit">30</text><text x="44" y="60" text-anchor="middle" font-size="11" fill="var(--fg-muted,#777)" font-family="inherit">jours</text></svg><div style="font-size:13px;font-weight:600;margin-top:4px;max-width:100%;color:var(--fg-sub,#333);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="Infra by COVADIS">Infra by COVADIS</div><span style="display:inline-block;font-size:11px;padding:2px 10px;border-radius:20px;margin-top:6px;background:rgba(192,122,24,0.18);border:0.5px solid rgba(192,122,24,0.55);color:#c07a18;font-weight:600;">Importants</span></div></div></div><div style="min-width:0;"><div style="display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0 0 10px;"><span style="width:10px;height:10px;border-radius:50%;background:#9333ea;align-self:center;"></span><span style="font-size:15px;font-weight:600;color:var(--fg,#222);">ELEC&amp;GAS</span></div><div style="display:flex;flex-direction:column;gap:8px;"><div style="background:rgba(147,51,234,0.08);border:2px solid #9333ea;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:200px;aspect-ratio:1/1;box-sizing:border-box;padding:10px;text-align:center;"><svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-label="60 jours"><circle cx="44" cy="44" r="34" fill="none" stroke="var(--bar-track,rgba(0,0,0,.07))" stroke-width="8"/><circle cx="44" cy="44" r="34" fill="none" stroke="#b03030" stroke-width="8" stroke-linecap="round" stroke-dasharray="213.6 213.6" transform="rotate(-90 44 44)"/><line x1="44.0" y1="72.0" x2="44.0" y2="84.0" stroke="var(--fg-dim,#888)" stroke-width="1.5"/><text x="44" y="46" text-anchor="middle" font-size="20" font-weight="600" fill="var(--fg,#222)" font-family="inherit">60</text><text x="44" y="60" text-anchor="middle" font-size="11" fill="var(--fg-muted,#777)" font-family="inherit">jours</text></svg><div style="font-size:13px;font-weight:600;margin-top:4px;max-width:100%;color:var(--fg-sub,#333);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="ERAS">ERAS</div><span style="display:inline-block;font-size:11px;padding:2px 10px;border-radius:20px;margin-top:6px;background:rgba(176,48,48,0.18);border:0.5px solid rgba(176,48,48,0.55);color:#b03030;font-weight:600;">Critiques</span></div><div style="background:rgba(147,51,234,0.08);border:2px solid #9333ea;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:200px;aspect-ratio:1/1;box-sizing:border-box;padding:10px;text-align:center;"><svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-label="30 jours"><circle cx="44" cy="44" r="34" fill="none" stroke="var(--bar-track,rgba(0,0,0,.07))" stroke-width="8"/><circle cx="44" cy="44" r="34" fill="none" stroke="#c07a18" stroke-width="8" stroke-linecap="round" stroke-dasharray="106.8 213.6" transform="rotate(-90 44 44)"/><line x1="44.0" y1="72.0" x2="44.0" y2="84.0" stroke="var(--fg-dim,#888)" stroke-width="1.5"/><text x="44" y="46" text-anchor="middle" font-size="20" font-weight="600" fill="var(--fg,#222)" font-family="inherit">30</text><text x="44" y="60" text-anchor="middle" font-size="11" fill="var(--fg-muted,#777)" font-family="inherit">jours</text></svg><div style="font-size:13px;font-weight:600;margin-top:4px;max-width:100%;color:var(--fg-sub,#333);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="CAMELIA">CAMELIA</div><span style="display:inline-block;font-size:11px;padding:2px 10px;border-radius:20px;margin-top:6px;background:rgba(192,122,24,0.18);border:0.5px solid rgba(192,122,24,0.55);color:#c07a18;font-weight:600;">Importants</span></div><div style="background:rgba(147,51,234,0.08);border:2px solid #9333ea;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:200px;aspect-ratio:1/1;box-sizing:border-box;padding:10px;text-align:center;"><svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-label="8 jours"><circle cx="44" cy="44" r="34" fill="none" stroke="var(--bar-track,rgba(0,0,0,.07))" stroke-width="8"/><circle cx="44" cy="44" r="34" fill="none" stroke="#5d8a1e" stroke-width="8" stroke-linecap="round" stroke-dasharray="28.5 213.6" transform="rotate(-90 44 44)"/><line x1="44.0" y1="72.0" x2="44.0" y2="84.0" stroke="var(--fg-dim,#888)" stroke-width="1.5"/><text x="44" y="46" text-anchor="middle" font-size="20" font-weight="600" fill="var(--fg,#222)" font-family="inherit">8</text><text x="44" y="60" text-anchor="middle" font-size="11" fill="var(--fg-muted,#777)" font-family="inherit">jours</text></svg><div style="font-size:13px;font-weight:600;margin-top:4px;max-width:100%;color:var(--fg-sub,#333);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="ATLAS">ATLAS</div><span style="display:inline-block;font-size:11px;padding:2px 10px;border-radius:20px;margin-top:6px;background:rgba(93,138,30,0.18);border:0.5px solid rgba(93,138,30,0.55);color:#5d8a1e;font-weight:600;">Dans les délais</span></div></div></div><div style="min-width:0;"><div style="display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0 0 10px;"><span style="width:10px;height:10px;border-radius:50%;background:#c07a2c;align-self:center;"></span><span style="font-size:15px;font-weight:600;color:var(--fg,#222);">TOPO</span></div><div style="display:flex;flex-direction:column;gap:8px;"><div style="background:rgba(192,122,44,0.08);border:2px solid #c07a2c;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:200px;aspect-ratio:1/1;box-sizing:border-box;padding:10px;text-align:center;"><svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-label="45 jours"><circle cx="44" cy="44" r="34" fill="none" stroke="var(--bar-track,rgba(0,0,0,.07))" stroke-width="8"/><circle cx="44" cy="44" r="34" fill="none" stroke="#c07a18" stroke-width="8" stroke-linecap="round" stroke-dasharray="160.2 213.6" transform="rotate(-90 44 44)"/><line x1="44.0" y1="72.0" x2="44.0" y2="84.0" stroke="var(--fg-dim,#888)" stroke-width="1.5"/><text x="44" y="46" text-anchor="middle" font-size="20" font-weight="600" fill="var(--fg,#222)" font-family="inherit">45</text><text x="44" y="60" text-anchor="middle" font-size="11" fill="var(--fg-muted,#777)" font-family="inherit">jours</text></svg><div style="font-size:13px;font-weight:600;margin-top:4px;max-width:100%;color:var(--fg-sub,#333);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="TOPO BY TOPOCALC">TOPO BY TOPOCALC</div><span style="display:inline-block;font-size:11px;padding:2px 10px;border-radius:20px;margin-top:6px;background:rgba(192,122,24,0.18);border:0.5px solid rgba(192,122,24,0.55);color:#c07a18;font-weight:600;">Importants</span></div><div style="background:rgba(192,122,44,0.08);border:2px solid #c07a2c;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:200px;aspect-ratio:1/1;box-sizing:border-box;padding:10px;text-align:center;"><svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-label="20 jours"><circle cx="44" cy="44" r="34" fill="none" stroke="var(--bar-track,rgba(0,0,0,.07))" stroke-width="8"/><circle cx="44" cy="44" r="34" fill="none" stroke="#5d8a1e" stroke-width="8" stroke-linecap="round" stroke-dasharray="71.2 213.6" transform="rotate(-90 44 44)"/><line x1="44.0" y1="72.0" x2="44.0" y2="84.0" stroke="var(--fg-dim,#888)" stroke-width="1.5"/><text x="44" y="46" text-anchor="middle" font-size="20" font-weight="600" fill="var(--fg,#222)" font-family="inherit">20</text><text x="44" y="60" text-anchor="middle" font-size="11" fill="var(--fg-muted,#777)" font-family="inherit">jours</text></svg><div style="font-size:13px;font-weight:600;margin-top:4px;max-width:100%;color:var(--fg-sub,#333);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="TOPO BY L2M">TOPO BY L2M</div><span style="display:inline-block;font-size:11px;padding:2px 10px;border-radius:20px;margin-top:6px;background:rgba(93,138,30,0.18);border:0.5px solid rgba(93,138,30,0.55);color:#5d8a1e;font-weight:600;">Dans les délais</span></div></div></div><div style="min-width:0;"><div style="display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0 0 10px;"><span style="width:10px;height:10px;border-radius:50%;background:#4a6fa5;align-self:center;"></span><span style="font-size:15px;font-weight:600;color:var(--fg,#222);">GEOGEXFR</span></div><div style="display:flex;flex-direction:column;gap:8px;"><div style="background:rgba(74,111,165,0.08);border:2px solid #4a6fa5;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:200px;aspect-ratio:1/1;box-sizing:border-box;padding:10px;text-align:center;"><svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-label="40 jours"><circle cx="44" cy="44" r="34" fill="none" stroke="var(--bar-track,rgba(0,0,0,.07))" stroke-width="8"/><circle cx="44" cy="44" r="34" fill="none" stroke="#c07a18" stroke-width="8" stroke-linecap="round" stroke-dasharray="142.4 213.6" transform="rotate(-90 44 44)"/><line x1="44.0" y1="72.0" x2="44.0" y2="84.0" stroke="var(--fg-dim,#888)" stroke-width="1.5"/><text x="44" y="46" text-anchor="middle" font-size="20" font-weight="600" fill="var(--fg,#222)" font-family="inherit">40</text><text x="44" y="60" text-anchor="middle" font-size="11" fill="var(--fg-muted,#777)" font-family="inherit">jours</text></svg><div style="font-size:13px;font-weight:600;margin-top:4px;max-width:100%;color:var(--fg-sub,#333);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="GEOGEXFR">GEOGEXFR</div><span style="display:inline-block;font-size:11px;padding:2px 10px;border-radius:20px;margin-top:6px;background:rgba(192,122,24,0.18);border:0.5px solid rgba(192,122,24,0.55);color:#c07a18;font-weight:600;">Importants</span></div></div></div></div><div style="font-size:12px;color:var(--fg-muted,#777);margin-top:14px;">La jauge se remplit jusqu'au seuil critique (60 j). Le trait marque le seuil d'importance (30 j).</div></div>
+  </div>
+</div>
+
+<!-- ONGLET 2 : BOOKING -->
+<div class="tab-pane" id="tab-booking">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+    <h2 style="margin:0;font-size:18px;color:var(--fg);">Booking YTD</h2>
+    <span style="font-size:13px;color:var(--fg-muted);" id="b-update"></span>
+  </div>
+  <div id="b-content"><div class="spinner-wrap"><div class="spinner"></div><div class="stxt">Lecture du fichier Excel…</div></div></div>
+</div>
+
+<!-- ONGLET 3 : REVENU -->
+<div class="tab-pane" id="tab-revenu">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+    <h2 style="margin:0;font-size:18px;color:var(--fg);">Revenu YTD</h2>
+    <span style="font-size:13px;color:var(--fg-muted);" id="r-update"></span>
+  </div>
+  <div id="r-content"><div class="spinner-wrap"><div class="spinner"></div><div class="stxt">Lecture du fichier Excel…</div></div></div>
+</div>
+
+<!-- ONGLET 4 : MOIS EN COURS -->
+<div class="tab-pane" id="tab-mois">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+    <h2 style="margin:0;font-size:18px;color:var(--fg);">Booking / Revenu - Monthly</h2>
+    <span style="font-size:13px;color:var(--fg-muted);" id="m-update"></span>
+  </div>
+  <div id="m-content"><div class="spinner-wrap"><div class="spinner"></div><div class="stxt">Lecture du fichier Excel…</div></div></div>
+</div>
+<!-- ONGLET 5 : OCCUPATION FORMATEURS -->
+<div class="tab-pane" id="tab-occup">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+    <h2 style="margin:0;font-size:18px;color:var(--fg);">Occupation des formateurs 2026</h2>
+    <span style="font-size:13px;color:var(--fg-muted);" id="o-update"></span>
+  </div>
+  <div id="o-content"><div class="spinner-wrap"><div class="spinner"></div><div class="stxt">Lecture du fichier Excel…</div></div></div>
+</div>
+
+<!-- ONGLET 6 : PROJECTION FIN D'ANNEE -->
+<div class="tab-pane" id="tab-proj">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+    <h2 style="margin:0;font-size:18px;color:var(--fg);">Projection fin d'année 2026</h2>
+    <span style="font-size:13px;color:var(--fg-muted);" id="proj-update"></span>
+  </div>
+  <div id="proj-content"><div class="spinner-wrap"><div class="spinner"></div><div class="stxt">Calcul de la projection…</div></div></div>
+</div>
+
+
+<script>
+window.EMBEDDED_DATA=({groups:{"Build & Secure":[{"budget_booking":58050,"budget_revenu":67094,"le2_booking":58050,"le3_revenu":51564,"pipe_total":147,"pipe_70":1262,"actual_booking":59573,"actual_revenu":51564,"pct_bb":102.6,"pct_br":76.9,"pct_lb":102.6,"pct_lr":100},{"budget_booking":70400,"budget_revenu":81260,"le2_booking":70400,"le3_revenu":64806,"pipe_total":132,"pipe_70":0,"actual_booking":86187,"actual_revenu":64806,"pct_bb":122.4,"pct_br":79.8,"pct_lb":122.4,"pct_lr":100},{"budget_booking":91020,"budget_revenu":88766,"le2_booking":91020,"le3_revenu":87111,"pipe_total":1647,"pipe_70":1500,"actual_booking":64084,"actual_revenu":87111,"pct_bb":70.4,"pct_br":98.1,"pct_lb":70.4,"pct_lr":100},{"budget_booking":91300,"budget_revenu":98351,"le2_booking":78000,"le3_revenu":44586,"pipe_total":4126,"pipe_70":1001,"actual_booking":58059,"actual_revenu":44586,"pct_bb":63.6,"pct_br":45.3,"pct_lb":74.4,"pct_lr":100},{"budget_booking":30400,"budget_revenu":67094,"le2_booking":53600,"le3_revenu":28490,"pipe_total":3822,"pipe_70":658,"actual_booking":21222,"actual_revenu":28490,"pct_bb":69.8,"pct_br":42.5,"pct_lb":39.6,"pct_lr":100},{"budget_booking":85020,"budget_revenu":98351,"le2_booking":37569,"le3_revenu":78950,"pipe_total":6906,"pipe_70":3892,"actual_booking":32144,"actual_revenu":78698,"pct_bb":37.8,"pct_br":80,"pct_lb":85.6,"pct_lr":99.7},{"budget_booking":92800,"budget_revenu":47925,"le2_booking":21515,"le3_revenu":10575,"pipe_total":2151,"pipe_70":364,"actual_booking":27048,"actual_revenu":10575,"pct_bb":29.1,"pct_br":22.1,"pct_lb":125.7,"pct_lr":100},{"budget_booking":17400,"budget_revenu":16668,"le2_booking":4000,"le3_revenu":810,"pipe_total":2229,"pipe_70":294,"actual_booking":12440,"actual_revenu":810,"pct_bb":71.5,"pct_br":4.9,"pct_lb":311,"pct_lr":100},{"budget_booking":105900,"budget_revenu":105434,"le2_booking":36504,"le3_revenu":30190,"pipe_total":1106,"pipe_70":0,"actual_booking":18290,"actual_revenu":30190,"pct_bb":17.3,"pct_br":28.6,"pct_lb":50.1,"pct_lr":100},{"budget_booking":125200,"budget_revenu":115019,"le2_booking":36100,"le3_revenu":34880,"pipe_total":8548,"pipe_70":6143,"actual_booking":22523,"actual_revenu":18320,"pct_bb":18,"pct_br":15.9,"pct_lb":62.4,"pct_lr":52.5},{"budget_booking":116800,"budget_revenu":95849,"le2_booking":32065,"le3_revenu":25733,"pipe_total":1670,"pipe_70":1323,"actual_booking":11873,"actual_revenu":25680,"pct_bb":10.2,"pct_br":26.8,"pct_lb":37,"pct_lr":99.8},{"budget_booking":73800,"budget_revenu":76679,"le2_booking":29998,"le3_revenu":17586,"pipe_total":5998,"pipe_70":4998,"actual_booking":5300,"actual_revenu":22143,"pct_bb":7.2,"pct_br":28.9,"pct_lb":17.7,"pct_lr":125.9}],"Manage & Maintain":[{"budget_booking":15000,"budget_revenu":33962,"le2_booking":15000,"le3_revenu":22960,"pipe_total":4190,"pipe_70":3675,"actual_booking":32700,"actual_revenu":22960,"pct_bb":218,"pct_br":67.6,"pct_lb":218,"pct_lr":100},{"budget_booking":18000,"budget_revenu":29167,"le2_booking":18000,"le3_revenu":22675,"pipe_total":0,"pipe_70":0,"actual_booking":17800,"actual_revenu":22675,"pct_bb":98.9,"pct_br":77.7,"pct_lb":98.9,"pct_lr":100},{"budget_booking":25000,"budget_revenu":32540,"le2_booking":25000,"le3_revenu":23733,"pipe_total":0,"pipe_70":927,"actual_booking":46850,"actual_revenu":23733,"pct_bb":187.4,"pct_br":72.9,"pct_lb":187.4,"pct_lr":100},{"budget_booking":32000,"budget_revenu":30513,"le2_booking":41000,"le3_revenu":25970,"pipe_total":0,"pipe_70":0,"actual_booking":29114,"actual_revenu":25970,"pct_bb":91,"pct_br":85.1,"pct_lb":71,"pct_lr":100},{"budget_booking":44000,"budget_revenu":26117,"le2_booking":67000,"le3_revenu":27150,"pipe_total":2729,"pipe_70":1956,"actual_booking":31839,"actual_revenu":27150,"pct_bb":72.4,"pct_br":104,"pct_lb":47.5,"pct_lr":100},{"budget_booking":46000,"budget_revenu":26939,"le2_booking":33616,"le3_revenu":22469,"pipe_total":6322,"pipe_70":12577,"actual_booking":33010,"actual_revenu":22469,"pct_bb":71.8,"pct_br":83.4,"pct_lb":98.2,"pct_lr":100},{"budget_booking":29000,"budget_revenu":33152,"le2_booking":36838,"le3_revenu":24122,"pipe_total":3068,"pipe_70":2679,"actual_booking":38210,"actual_revenu":24122,"pct_bb":131.8,"pct_br":72.8,"pct_lb":103.7,"pct_lr":100},{"budget_booking":11000,"budget_revenu":9597,"le2_booking":11000,"le3_revenu":6620,"pipe_total":0,"pipe_70":0,"actual_booking":19747,"actual_revenu":6620,"pct_bb":179.5,"pct_br":69,"pct_lb":179.5,"pct_lr":100},{"budget_booking":29000,"budget_revenu":32864,"le2_booking":36473,"le3_revenu":47970,"pipe_total":4020,"pipe_70":2765,"actual_booking":41185,"actual_revenu":47970,"pct_bb":142,"pct_br":146,"pct_lb":112.9,"pct_lr":100},{"budget_booking":44000,"budget_revenu":33564,"le2_booking":46757,"le3_revenu":29311,"pipe_total":5292,"pipe_70":5292,"actual_booking":21040,"actual_revenu":20620,"pct_bb":47.8,"pct_br":61.4,"pct_lb":45,"pct_lr":70.3},{"budget_booking":44000,"budget_revenu":29785,"le2_booking":46757,"le3_revenu":28550,"pipe_total":1088,"pipe_70":0,"actual_booking":35290,"actual_revenu":28870,"pct_bb":80.2,"pct_br":96.9,"pct_lb":75.5,"pct_lr":101.1},{"budget_booking":29000,"budget_revenu":23939,"le2_booking":30846,"le3_revenu":23802,"pipe_total":15345,"pipe_70":9158,"actual_booking":5075,"actual_revenu":18130,"pct_bb":17.5,"pct_br":75.7,"pct_lb":16.5,"pct_lr":76.2}],"Design & Engineer":[{"budget_booking":156076,"budget_revenu":145151,"le2_booking":156076,"le3_revenu":204896,"pipe_total":0,"pipe_70":0,"actual_booking":179314,"actual_revenu":204896,"pct_bb":114.9,"pct_br":141.2,"pct_lb":114.9,"pct_lr":100},{"budget_booking":238184,"budget_revenu":221511,"le2_booking":238184,"le3_revenu":201224,"pipe_total":0,"pipe_70":0,"actual_booking":175976,"actual_revenu":201225,"pct_bb":73.9,"pct_br":90.8,"pct_lb":73.9,"pct_lr":100},{"budget_booking":238517,"budget_revenu":221820,"le2_booking":238517,"le3_revenu":292816,"pipe_total":104,"pipe_70":0,"actual_booking":319871,"actual_revenu":292816,"pct_bb":134.1,"pct_br":132,"pct_lb":134.1,"pct_lr":100},{"budget_booking":224708,"budget_revenu":208978,"le2_booking":224708,"le3_revenu":166513,"pipe_total":306,"pipe_70":0,"actual_booking":271014,"actual_revenu":166513,"pct_bb":120.6,"pct_br":79.7,"pct_lb":120.6,"pct_lr":100},{"budget_booking":211071,"budget_revenu":196295,"le2_booking":211071,"le3_revenu":142933,"pipe_total":6878,"pipe_70":243,"actual_booking":134789,"actual_revenu":143033,"pct_bb":63.9,"pct_br":72.9,"pct_lb":63.9,"pct_lr":100.1},{"budget_booking":269159,"budget_revenu":250320,"le2_booking":225159,"le3_revenu":200874,"pipe_total":1187,"pipe_70":4859,"actual_booking":187925,"actual_revenu":200874,"pct_bb":69.8,"pct_br":80.2,"pct_lb":83.5,"pct_lr":100},{"budget_booking":210124,"budget_revenu":195416,"le2_booking":217105,"le3_revenu":230146,"pipe_total":2019,"pipe_70":0,"actual_booking":190444,"actual_revenu":230047,"pct_bb":90.6,"pct_br":117.7,"pct_lb":87.7,"pct_lr":100},{"budget_booking":101815,"budget_revenu":94687,"le2_booking":102804,"le3_revenu":62698,"pipe_total":0,"pipe_70":0,"actual_booking":90392,"actual_revenu":62698,"pct_bb":88.8,"pct_br":66.2,"pct_lb":87.9,"pct_lr":100},{"budget_booking":241081,"budget_revenu":224206,"le2_booking":259793,"le3_revenu":200689,"pipe_total":10515,"pipe_70":728,"actual_booking":179130,"actual_revenu":200690,"pct_bb":74.3,"pct_br":89.5,"pct_lb":69,"pct_lr":100},{"budget_booking":255923,"budget_revenu":238009,"le2_booking":283611,"le3_revenu":270629,"pipe_total":7297,"pipe_70":1092,"actual_booking":209814,"actual_revenu":282445,"pct_bb":82,"pct_br":118.7,"pct_lb":74,"pct_lr":104.4},{"budget_booking":298790,"budget_revenu":277874,"le2_booking":326478,"le3_revenu":186930,"pipe_total":2199,"pipe_70":1575,"actual_booking":198721,"actual_revenu":222003,"pct_bb":66.5,"pct_br":79.9,"pct_lb":60.9,"pct_lr":118.8},{"budget_booking":237096,"budget_revenu":220500,"le2_booking":261789,"le3_revenu":186930,"pipe_total":99896,"pipe_70":78452,"actual_booking":82017,"actual_revenu":203674,"pct_bb":34.6,"pct_br":92.4,"pct_lb":31.3,"pct_lr":109}],"Total général":[{"budget_booking":229126,"budget_revenu":246207,"le2_booking":229126,"le3_revenu":279420,"pipe_total":4337,"pipe_70":4937,"actual_booking":271587,"actual_revenu":279420,"pct_bb":118.5,"pct_br":113.5,"pct_lb":118.5,"pct_lr":100},{"budget_booking":326584,"budget_revenu":331938,"le2_booking":326584,"le3_revenu":288705,"pipe_total":132,"pipe_70":0,"actual_booking":279963,"actual_revenu":288706,"pct_bb":85.7,"pct_br":87,"pct_lb":85.7,"pct_lr":100},{"budget_booking":354537,"budget_revenu":343126,"le2_booking":354537,"le3_revenu":403660,"pipe_total":1751,"pipe_70":2427,"actual_booking":430805,"actual_revenu":403660,"pct_bb":121.5,"pct_br":117.6,"pct_lb":121.5,"pct_lr":100},{"budget_booking":348008,"budget_revenu":337842,"le2_booking":343708,"le3_revenu":237069,"pipe_total":4432,"pipe_70":1001,"actual_booking":358187,"actual_revenu":237069,"pct_bb":102.9,"pct_br":70.2,"pct_lb":104.2,"pct_lr":100},{"budget_booking":285471,"budget_revenu":289506,"le2_booking":331671,"le3_revenu":198573,"pipe_total":13429,"pipe_70":2857,"actual_booking":187850,"actual_revenu":198673,"pct_bb":65.8,"pct_br":68.6,"pct_lb":56.6,"pct_lr":100.1},{"budget_booking":400179,"budget_revenu":375610,"le2_booking":296344,"le3_revenu":302293,"pipe_total":14415,"pipe_70":21328,"actual_booking":253079,"actual_revenu":302041,"pct_bb":63.2,"pct_br":80.4,"pct_lb":85.4,"pct_lr":99.9},{"budget_booking":331924,"budget_revenu":276493,"le2_booking":275458,"le3_revenu":264843,"pipe_total":7238,"pipe_70":3043,"actual_booking":255702,"actual_revenu":264744,"pct_bb":77,"pct_br":95.8,"pct_lb":92.8,"pct_lr":100},{"budget_booking":130215,"budget_revenu":120952,"le2_booking":117804,"le3_revenu":70128,"pipe_total":2229,"pipe_70":294,"actual_booking":122579,"actual_revenu":70128,"pct_bb":94.1,"pct_br":58,"pct_lb":104.1,"pct_lr":100},{"budget_booking":375981,"budget_revenu":362504,"le2_booking":332770,"le3_revenu":278849,"pipe_total":15641,"pipe_70":3493,"actual_booking":238605,"actual_revenu":278850,"pct_bb":63.5,"pct_br":76.9,"pct_lb":71.7,"pct_lr":100},{"budget_booking":425123,"budget_revenu":386592,"le2_booking":366468,"le3_revenu":334820,"pipe_total":21137,"pipe_70":12527,"actual_booking":253377,"actual_revenu":321385,"pct_bb":59.6,"pct_br":83.1,"pct_lb":69.1,"pct_lr":96},{"budget_booking":459590,"budget_revenu":403508,"le2_booking":405300,"le3_revenu":241213,"pipe_total":4957,"pipe_70":2898,"actual_booking":245884,"actual_revenu":276553,"pct_bb":53.5,"pct_br":68.5,"pct_lb":60.7,"pct_lr":114.7},{"budget_booking":339896,"budget_revenu":321118,"le2_booking":322633,"le3_revenu":228318,"pipe_total":121239,"pipe_70":92608,"actual_booking":92392,"actual_revenu":243947,"pct_bb":27.2,"pct_br":76,"pct_lb":28.6,"pct_lr":106.8}]},subGroups:{"Build & Secure":[{"name":"CBYD","data":[{"budget_booking":49900,"budget_revenu":58464,"le2_booking":49900,"le3_revenu":28541,"pipe_total":147,"pipe_70":1262,"actual_booking":47320,"actual_revenu":28541,"pct_bb":94.8,"pct_br":48.8,"pct_lb":94.8,"pct_lr":100},{"budget_booking":62400,"budget_revenu":70164,"le2_booking":62400,"le3_revenu":40680,"pipe_total":132,"pipe_70":0,"actual_booking":50925,"actual_revenu":40680,"pct_bb":81.6,"pct_br":58,"pct_lb":81.6,"pct_lr":100},{"budget_booking":79800,"budget_revenu":77670,"le2_booking":79800,"le3_revenu":68535,"pipe_total":1500,"pipe_70":1500,"actual_booking":57197,"actual_revenu":68535,"pct_bb":71.7,"pct_br":88.2,"pct_lb":71.7,"pct_lr":100},{"budget_booking":80300,"budget_revenu":86022,"le2_booking":73000,"le3_revenu":36072,"pipe_total":4126,"pipe_70":1001,"actual_booking":54558,"actual_revenu":36072,"pct_bb":67.9,"pct_br":41.9,"pct_lb":74.7,"pct_lr":100},{"budget_booking":22400,"budget_revenu":58464,"le2_booking":52100,"le3_revenu":27020,"pipe_total":3822,"pipe_70":658,"actual_booking":17678,"actual_revenu":27020,"pct_bb":78.9,"pct_br":46.2,"pct_lb":33.9,"pct_lr":100},{"budget_booking":74800,"budget_revenu":86022,"le2_booking":16000,"le3_revenu":63640,"pipe_total":4601,"pipe_70":1523,"actual_booking":18544,"actual_revenu":63388,"pct_bb":24.8,"pct_br":73.7,"pct_lb":115.9,"pct_lr":99.6},{"budget_booking":87800,"budget_revenu":41760,"le2_booking":21000,"le3_revenu":9134,"pipe_total":1401,"pipe_70":364,"actual_booking":14550,"actual_revenu":9134,"pct_bb":16.6,"pct_br":21.9,"pct_lb":69.3,"pct_lr":100},{"budget_booking":17400,"budget_revenu":14202,"le2_booking":4000,"le3_revenu":520,"pipe_total":2229,"pipe_70":294,"actual_booking":10970,"actual_revenu":520,"pct_bb":63,"pct_br":3.7,"pct_lb":274.3,"pct_lr":100},{"budget_booking":90200,"budget_revenu":91872,"le2_booking":21000,"le3_revenu":25870,"pipe_total":1106,"pipe_70":0,"actual_booking":13390,"actual_revenu":25870,"pct_bb":14.8,"pct_br":28.2,"pct_lb":63.8,"pct_lr":100},{"budget_booking":107200,"budget_revenu":100224,"le2_booking":23000,"le3_revenu":24880,"pipe_total":8548,"pipe_70":6143,"actual_booking":22416,"actual_revenu":18320,"pct_bb":20.9,"pct_br":18.3,"pct_lb":97.5,"pct_lr":73.6},{"budget_booking":97800,"budget_revenu":83520,"le2_booking":21000,"le3_revenu":15733,"pipe_total":1523,"pipe_70":1323,"actual_booking":7090,"actual_revenu":14040,"pct_bb":7.2,"pct_br":16.8,"pct_lb":33.8,"pct_lr":89.2},{"budget_booking":64800,"budget_revenu":66816,"le2_booking":14000,"le3_revenu":11586,"pipe_total":361,"pipe_70":0,"actual_booking":2000,"actual_revenu":17063,"pct_bb":3.1,"pct_br":25.5,"pct_lb":14.3,"pct_lr":147.3}]},{"name":"Diag","data":[{"budget_booking":6000,"budget_revenu":6230,"le2_booking":6000,"le3_revenu":17260,"pipe_total":0,"pipe_70":0,"actual_booking":3874,"actual_revenu":17260,"pct_bb":64.6,"pct_br":277,"pct_lb":64.6,"pct_lr":100},{"budget_booking":6000,"budget_revenu":8010,"le2_booking":6000,"le3_revenu":17070,"pipe_total":0,"pipe_70":0,"actual_booking":29822,"actual_revenu":17070,"pct_bb":497,"pct_br":213.1,"pct_lb":497,"pct_lr":100},{"budget_booking":8000,"budget_revenu":8010,"le2_booking":8000,"le3_revenu":12843,"pipe_total":0,"pipe_70":0,"actual_booking":4387,"actual_revenu":12843,"pct_bb":54.8,"pct_br":160.3,"pct_lb":54.8,"pct_lr":100},{"budget_booking":8000,"budget_revenu":8900,"le2_booking":0,"le3_revenu":3514,"pipe_total":0,"pipe_70":0,"actual_booking":3501,"actual_revenu":3514,"pct_bb":43.8,"pct_br":39.5,"pct_lb":0,"pct_lr":100},{"budget_booking":6000,"budget_revenu":6230,"le2_booking":0,"le3_revenu":0,"pipe_total":0,"pipe_70":0,"actual_booking":3544,"actual_revenu":0,"pct_bb":59.1,"pct_br":0,"pct_lb":0,"pct_lr":0},{"budget_booking":7000,"budget_revenu":8900,"le2_booking":8185,"le3_revenu":15310,"pipe_total":0,"pipe_70":0,"actual_booking":12570,"actual_revenu":15310,"pct_bb":179.6,"pct_br":172,"pct_lb":153.6,"pct_lr":100},{"budget_booking":4000,"budget_revenu":4450,"le2_booking":515,"le3_revenu":1441,"pipe_total":0,"pipe_70":0,"actual_booking":6765,"actual_revenu":1441,"pct_bb":169.1,"pct_br":32.4,"pct_lb":1313.6,"pct_lr":100},{"budget_booking":null,"budget_revenu":1780,"le2_booking":0,"le3_revenu":290,"pipe_total":null,"pipe_70":null,"actual_booking":0,"actual_revenu":290,"pct_bb":0,"pct_br":16.3,"pct_lb":0,"pct_lr":100},{"budget_booking":12000,"budget_revenu":9790,"le2_booking":4794,"le3_revenu":4320,"pipe_total":0,"pipe_70":0,"actual_booking":3870,"actual_revenu":4320,"pct_bb":32.3,"pct_br":44.1,"pct_lb":80.7,"pct_lr":100},{"budget_booking":13000,"budget_revenu":10680,"le2_booking":8270,"le3_revenu":5000,"pipe_total":null,"pipe_70":null,"actual_booking":1430,"actual_revenu":0,"pct_bb":11,"pct_br":0,"pct_lb":17.3,"pct_lr":0},{"budget_booking":14000,"budget_revenu":8900,"le2_booking":600,"le3_revenu":5000,"pipe_total":null,"pipe_70":null,"actual_booking":4783,"actual_revenu":9140,"pct_bb":34.2,"pct_br":102.7,"pct_lb":797.2,"pct_lr":182.8},{"budget_booking":5000,"budget_revenu":7120,"le2_booking":9538,"le3_revenu":3000,"pipe_total":4167,"pipe_70":3969,"actual_booking":3300,"actual_revenu":5080,"pct_bb":66,"pct_br":71.3,"pct_lb":34.6,"pct_lr":169.3}]},{"name":"Risk Exposure","data":[{"budget_booking":2150,"budget_revenu":2400,"le2_booking":2150,"le3_revenu":5763,"pipe_total":0,"pipe_70":0,"actual_booking":8379,"actual_revenu":5763,"pct_bb":389.7,"pct_br":240.1,"pct_lb":389.7,"pct_lr":100},{"budget_booking":2000,"budget_revenu":3086,"le2_booking":2000,"le3_revenu":7056,"pipe_total":0,"pipe_70":0,"actual_booking":5440,"actual_revenu":7056,"pct_bb":272,"pct_br":228.6,"pct_lb":272,"pct_lr":100},{"budget_booking":3220,"budget_revenu":3086,"le2_booking":3220,"le3_revenu":5733,"pipe_total":147,"pipe_70":0,"actual_booking":2500,"actual_revenu":5733,"pct_bb":77.6,"pct_br":185.8,"pct_lb":77.6,"pct_lr":100},{"budget_booking":3000,"budget_revenu":3429,"le2_booking":5000,"le3_revenu":5000,"pipe_total":0,"pipe_70":0,"actual_booking":null,"actual_revenu":5000,"pct_bb":0,"pct_br":145.8,"pct_lb":0,"pct_lr":100},{"budget_booking":2000,"budget_revenu":2400,"le2_booking":1500,"le3_revenu":1470,"pipe_total":0,"pipe_70":0,"actual_booking":null,"actual_revenu":1470,"pct_bb":0,"pct_br":61.3,"pct_lb":0,"pct_lr":100},{"budget_booking":3220,"budget_revenu":3429,"le2_booking":13384,"le3_revenu":0,"pipe_total":2305,"pipe_70":2369,"actual_booking":1030,"actual_revenu":0,"pct_bb":32,"pct_br":0,"pct_lb":7.7,"pct_lr":0},{"budget_booking":1000,"budget_revenu":1715,"le2_booking":0,"le3_revenu":0,"pipe_total":750,"pipe_70":0,"actual_booking":5733,"actual_revenu":null,"pct_bb":573.3,"pct_br":0,"pct_lb":0,"pct_lr":0},{"budget_booking":null,"budget_revenu":686,"le2_booking":0,"le3_revenu":0,"pipe_total":null,"pipe_70":null,"actual_booking":1470,"actual_revenu":null,"pct_bb":0,"pct_br":0,"pct_lb":0,"pct_lr":0},{"budget_booking":3700,"budget_revenu":3772,"le2_booking":10710,"le3_revenu":0,"pipe_total":0,"pipe_70":0,"actual_booking":1030,"actual_revenu":0,"pct_bb":27.8,"pct_br":0,"pct_lb":9.6,"pct_lr":0},{"budget_booking":5000,"budget_revenu":4115,"le2_booking":4830,"le3_revenu":5000,"pipe_total":null,"pipe_70":null,"actual_booking":-1323,"actual_revenu":0,"pct_bb":-26.5,"pct_br":0,"pct_lb":-27.4,"pct_lr":0},{"budget_booking":5000,"budget_revenu":3429,"le2_booking":10465,"le3_revenu":5000,"pipe_total":147,"pipe_70":null,"actual_booking":null,"actual_revenu":2500,"pct_bb":0,"pct_br":72.9,"pct_lb":0,"pct_lr":50},{"budget_booking":4000,"budget_revenu":2743,"le2_booking":6460,"le3_revenu":3000,"pipe_total":1470,"pipe_70":1029,"actual_booking":null,"actual_revenu":null,"pct_bb":0,"pct_br":0,"pct_lb":0,"pct_lr":0}]}],"Manage & Maintain":[{"name":"Coordin","data":[{"budget_booking":15000,"budget_revenu":33962,"le2_booking":15000,"le3_revenu":22960,"pipe_total":4190,"pipe_70":3675,"actual_booking":32700,"actual_revenu":22960,"pct_bb":218,"pct_br":67.6,"pct_lb":218,"pct_lr":100},{"budget_booking":18000,"budget_revenu":29167,"le2_booking":18000,"le3_revenu":22675,"pipe_total":0,"pipe_70":0,"actual_booking":17800,"actual_revenu":22675,"pct_bb":98.9,"pct_br":77.7,"pct_lb":98.9,"pct_lr":100},{"budget_booking":25000,"budget_revenu":32540,"le2_booking":25000,"le3_revenu":23733,"pipe_total":0,"pipe_70":927,"actual_booking":46850,"actual_revenu":23733,"pct_bb":187.4,"pct_br":72.9,"pct_lb":187.4,"pct_lr":100},{"budget_booking":32000,"budget_revenu":30513,"le2_booking":41000,"le3_revenu":25970,"pipe_total":0,"pipe_70":0,"actual_booking":29114,"actual_revenu":25970,"pct_bb":91,"pct_br":85.1,"pct_lb":71,"pct_lr":100},{"budget_booking":44000,"budget_revenu":26117,"le2_booking":67000,"le3_revenu":27150,"pipe_total":2729,"pipe_70":1956,"actual_booking":31839,"actual_revenu":27150,"pct_bb":72.4,"pct_br":104,"pct_lb":47.5,"pct_lr":100},{"budget_booking":46000,"budget_revenu":26939,"le2_booking":33616,"le3_revenu":22469,"pipe_total":6322,"pipe_70":12577,"actual_booking":33010,"actual_revenu":22469,"pct_bb":71.8,"pct_br":83.4,"pct_lb":98.2,"pct_lr":100},{"budget_booking":29000,"budget_revenu":33152,"le2_booking":36838,"le3_revenu":24122,"pipe_total":3068,"pipe_70":2679,"actual_booking":38210,"actual_revenu":24122,"pct_bb":131.8,"pct_br":72.8,"pct_lb":103.7,"pct_lr":100},{"budget_booking":11000,"budget_revenu":9597,"le2_booking":11000,"le3_revenu":6620,"pipe_total":null,"pipe_70":null,"actual_booking":19747,"actual_revenu":6620,"pct_bb":179.5,"pct_br":69,"pct_lb":179.5,"pct_lr":100},{"budget_booking":29000,"budget_revenu":32864,"le2_booking":36473,"le3_revenu":47970,"pipe_total":4020,"pipe_70":2765,"actual_booking":41185,"actual_revenu":47970,"pct_bb":142,"pct_br":146,"pct_lb":112.9,"pct_lr":100},{"budget_booking":44000,"budget_revenu":33564,"le2_booking":46757,"le3_revenu":29311,"pipe_total":5292,"pipe_70":5292,"actual_booking":21040,"actual_revenu":20620,"pct_bb":47.8,"pct_br":61.4,"pct_lb":45,"pct_lr":70.3},{"budget_booking":44000,"budget_revenu":29785,"le2_booking":46757,"le3_revenu":28550,"pipe_total":1088,"pipe_70":null,"actual_booking":35290,"actual_revenu":28870,"pct_bb":80.2,"pct_br":96.9,"pct_lb":75.5,"pct_lr":101.1},{"budget_booking":29000,"budget_revenu":23939,"le2_booking":30846,"le3_revenu":23802,"pipe_total":15345,"pipe_70":9158,"actual_booking":5075,"actual_revenu":18130,"pct_bb":17.5,"pct_br":75.7,"pct_lb":16.5,"pct_lr":76.2}]}],"Design & Engineer":[{"name":"Elec & Gas","data":[{"budget_booking":23644,"budget_revenu":21989,"le2_booking":23644,"le3_revenu":56464,"pipe_total":0,"pipe_70":0,"actual_booking":33408,"actual_revenu":56464,"pct_bb":141.3,"pct_br":256.8,"pct_lb":141.3,"pct_lr":100},{"budget_booking":36082,"budget_revenu":33556,"le2_booking":36082,"le3_revenu":63476,"pipe_total":0,"pipe_70":0,"actual_booking":60497,"actual_revenu":63476,"pct_bb":167.7,"pct_br":189.2,"pct_lb":167.7,"pct_lr":100},{"budget_booking":36133,"budget_revenu":33603,"le2_booking":36133,"le3_revenu":83250,"pipe_total":0,"pipe_70":0,"actual_booking":55720,"actual_revenu":83250,"pct_bb":154.2,"pct_br":247.7,"pct_lb":154.2,"pct_lr":100},{"budget_booking":34041,"budget_revenu":31658,"le2_booking":34041,"le3_revenu":24746,"pipe_total":0,"pipe_70":0,"actual_booking":56448,"actual_revenu":24746,"pct_bb":165.8,"pct_br":78.2,"pct_lb":165.8,"pct_lr":100},{"budget_booking":31975,"budget_revenu":29736,"le2_booking":31975,"le3_revenu":43471,"pipe_total":0,"pipe_70":0,"actual_booking":33247,"actual_revenu":43471,"pct_bb":104,"pct_br":146.2,"pct_lb":104,"pct_lr":100},{"budget_booking":40672,"budget_revenu":37825,"le2_booking":40472,"le3_revenu":25420,"pipe_total":0,"pipe_70":4131,"actual_booking":42468,"actual_revenu":25420,"pct_bb":104.4,"pct_br":67.2,"pct_lb":104.9,"pct_lr":100},{"budget_booking":31677,"budget_revenu":29460,"le2_booking":33285,"le3_revenu":56029,"pipe_total":0,"pipe_70":0,"actual_booking":30029,"actual_revenu":56030,"pct_bb":94.8,"pct_br":190.2,"pct_lb":90.2,"pct_lr":100},{"budget_booking":15218,"budget_revenu":14152,"le2_booking":15772,"le3_revenu":20520,"pipe_total":null,"pipe_70":null,"actual_booking":9280,"actual_revenu":20520,"pct_bb":61,"pct_br":145,"pct_lb":58.8,"pct_lr":100},{"budget_booking":36135,"budget_revenu":33605,"le2_booking":39826,"le3_revenu":52522,"pipe_total":0,"pipe_70":0,"actual_booking":53515,"actual_revenu":52523,"pct_bb":148.1,"pct_br":156.3,"pct_lb":134.4,"pct_lr":100},{"budget_booking":38203,"budget_revenu":35529,"le2_booking":43929,"le3_revenu":56558,"pipe_total":2080,"pipe_70":null,"actual_booking":22530,"actual_revenu":57432,"pct_bb":59,"pct_br":161.6,"pct_lb":51.3,"pct_lr":101.5},{"budget_booking":44697,"budget_revenu":41568,"le2_booking":50423,"le3_revenu":39066,"pipe_total":104,"pipe_70":null,"actual_booking":34664,"actual_revenu":46228,"pct_bb":77.6,"pct_br":111.2,"pct_lb":68.7,"pct_lr":118.3},{"budget_booking":35325,"budget_revenu":32853,"le2_booking":40524,"le3_revenu":39066,"pipe_total":20734,"pipe_70":15478,"actual_booking":10466,"actual_revenu":22541,"pct_bb":29.6,"pct_br":68.6,"pct_lb":25.8,"pct_lr":57.7}]},{"name":"Geo Expertise","data":[{"budget_booking":3854,"budget_revenu":3584,"le2_booking":3854,"le3_revenu":3080,"pipe_total":0,"pipe_70":0,"actual_booking":2760,"actual_revenu":3080,"pct_bb":71.6,"pct_br":85.9,"pct_lb":71.6,"pct_lr":100},{"budget_booking":5881,"budget_revenu":5469,"le2_booking":5881,"le3_revenu":4568,"pipe_total":0,"pipe_70":0,"actual_booking":null,"actual_revenu":4568,"pct_bb":0,"pct_br":83.5,"pct_lb":0,"pct_lr":100},{"budget_booking":5889,"budget_revenu":5477,"le2_booking":5889,"le3_revenu":0,"pipe_total":0,"pipe_70":0,"actual_booking":null,"actual_revenu":0,"pct_bb":0,"pct_br":0,"pct_lb":0,"pct_lr":0},{"budget_booking":5548,"budget_revenu":5160,"le2_booking":5548,"le3_revenu":0,"pipe_total":0,"pipe_70":0,"actual_booking":3120,"actual_revenu":0,"pct_bb":56.2,"pct_br":0,"pct_lb":56.2,"pct_lr":0},{"budget_booking":5212,"budget_revenu":4847,"le2_booking":5212,"le3_revenu":0,"pipe_total":0,"pipe_70":0,"actual_booking":1040,"actual_revenu":0,"pct_bb":20,"pct_br":0,"pct_lb":20,"pct_lr":0},{"budget_booking":6596,"budget_revenu":6135,"le2_booking":6596,"le3_revenu":2080,"pipe_total":0,"pipe_70":0,"actual_booking":null,"actual_revenu":2080,"pct_bb":0,"pct_br":33.9,"pct_lb":0,"pct_lr":100},{"budget_booking":5114,"budget_revenu":4756,"le2_booking":5238,"le3_revenu":3536,"pipe_total":459,"pipe_70":0,"actual_booking":5054,"actual_revenu":3536,"pct_bb":98.8,"pct_br":74.3,"pct_lb":96.5,"pct_lr":100},{"budget_booking":2415,"budget_revenu":2246,"le2_booking":2477,"le3_revenu":1456,"pipe_total":null,"pipe_70":null,"actual_booking":1530,"actual_revenu":1456,"pct_bb":63.4,"pct_br":64.8,"pct_lb":61.8,"pct_lr":100},{"budget_booking":5767,"budget_revenu":5364,"le2_booking":6016,"le3_revenu":0,"pipe_total":312,"pipe_70":0,"actual_booking":null,"actual_revenu":null,"pct_bb":0,"pct_br":0,"pct_lb":0,"pct_lr":0},{"budget_booking":6047,"budget_revenu":5624,"le2_booking":6451,"le3_revenu":0,"pipe_total":0,"pipe_70":null,"actual_booking":null,"actual_revenu":2142,"pct_bb":0,"pct_br":38.1,"pct_lb":0,"pct_lr":0},{"budget_booking":7106,"budget_revenu":6608,"le2_booking":7509,"le3_revenu":0,"pipe_total":520,"pipe_70":null,"actual_booking":936,"actual_revenu":1530,"pct_bb":13.2,"pct_br":23.2,"pct_lb":12.5,"pct_lr":0},{"budget_booking":5570,"budget_revenu":5180,"le2_booking":5943,"le3_revenu":0,"pipe_total":3640,"pipe_70":3640,"actual_booking":6192,"actual_revenu":936,"pct_bb":111.2,"pct_br":18.1,"pct_lb":104.2,"pct_lr":0}]},{"name":"Infra by Mensura","data":[{"budget_booking":37054,"budget_revenu":34461,"le2_booking":37054,"le3_revenu":61081,"pipe_total":0,"pipe_70":0,"actual_booking":46791,"actual_revenu":61081,"pct_bb":126.3,"pct_br":177.2,"pct_lb":126.3,"pct_lr":100},{"budget_booking":56548,"budget_revenu":52590,"le2_booking":56548,"le3_revenu":46111,"pipe_total":0,"pipe_70":0,"actual_booking":50799,"actual_revenu":46111,"pct_bb":89.8,"pct_br":87.7,"pct_lb":89.8,"pct_lr":100},{"budget_booking":56627,"budget_revenu":52663,"le2_booking":56627,"le3_revenu":58251,"pipe_total":0,"pipe_70":0,"actual_booking":103011,"actual_revenu":58251,"pct_bb":181.9,"pct_br":110.6,"pct_lb":181.9,"pct_lr":100},{"budget_booking":53348,"budget_revenu":49614,"le2_booking":53348,"le3_revenu":81033,"pipe_total":0,"pipe_70":0,"actual_booking":79293,"actual_revenu":81033,"pct_bb":148.6,"pct_br":163.3,"pct_lb":148.6,"pct_lr":100},{"budget_booking":50111,"budget_revenu":46603,"le2_booking":50111,"le3_revenu":51140,"pipe_total":null,"pipe_70":null,"actual_booking":37889,"actual_revenu":51140,"pct_bb":75.6,"pct_br":109.7,"pct_lb":75.6,"pct_lr":100},{"budget_booking":64007,"budget_revenu":59527,"le2_booking":43427,"le3_revenu":74694,"pipe_total":0,"pipe_70":0,"actual_booking":68475,"actual_revenu":74694,"pct_bb":107,"pct_br":125.5,"pct_lb":157.7,"pct_lr":100},{"budget_booking":50044,"budget_revenu":46541,"le2_booking":53874,"le3_revenu":63584,"pipe_total":1560,"pipe_70":0,"actual_booking":66166,"actual_revenu":63584,"pct_bb":132.2,"pct_br":136.6,"pct_lb":122.8,"pct_lr":100},{"budget_booking":24382,"budget_revenu":22676,"le2_booking":25572,"le3_revenu":13970,"pipe_total":null,"pipe_70":null,"actual_booking":48876,"actual_revenu":13970,"pct_bb":200.5,"pct_br":61.6,"pct_lb":191.1,"pct_lr":100},{"budget_booking":57630,"budget_revenu":53596,"le2_booking":66668,"le3_revenu":64816,"pipe_total":0,"pipe_70":0,"actual_booking":28329,"actual_revenu":64816,"pct_bb":49.2,"pct_br":120.9,"pct_lb":42.5,"pct_lr":100},{"budget_booking":61338,"budget_revenu":57044,"le2_booking":75235,"le3_revenu":68147,"pipe_total":728,"pipe_70":728,"actual_booking":54741,"actual_revenu":105153,"pct_bb":89.2,"pct_br":184.3,"pct_lb":72.8,"pct_lr":154.3},{"budget_booking":71515,"budget_revenu":66509,"le2_booking":85413,"le3_revenu":65028,"pipe_total":null,"pipe_70":null,"actual_booking":92125,"actual_revenu":50536,"pct_bb":128.8,"pct_br":76,"pct_lb":107.9,"pct_lr":77.7},{"budget_booking":56895,"budget_revenu":52912,"le2_booking":69472,"le3_revenu":65028,"pipe_total":24965,"pipe_70":15771,"actual_booking":25374,"actual_revenu":62351,"pct_bb":44.6,"pct_br":117.8,"pct_lb":36.5,"pct_lr":95.9}]},{"name":"Infra by Covadis","data":[{"budget_booking":62903,"budget_revenu":58500,"le2_booking":62903,"le3_revenu":61753,"pipe_total":0,"pipe_70":0,"actual_booking":80785,"actual_revenu":61753,"pct_bb":128.4,"pct_br":105.6,"pct_lb":128.4,"pct_lr":100},{"budget_booking":95996,"budget_revenu":89276,"le2_booking":95996,"le3_revenu":80583,"pipe_total":0,"pipe_70":0,"actual_booking":48440,"actual_revenu":80584,"pct_bb":50.5,"pct_br":90.3,"pct_lb":50.5,"pct_lr":100},{"budget_booking":96130,"budget_revenu":89401,"le2_booking":96130,"le3_revenu":130129,"pipe_total":104,"pipe_70":0,"actual_booking":136033,"actual_revenu":130129,"pct_bb":141.5,"pct_br":145.6,"pct_lb":141.5,"pct_lr":100},{"budget_booking":90564,"budget_revenu":84225,"le2_booking":90564,"le3_revenu":38629,"pipe_total":0,"pipe_70":0,"actual_booking":100021,"actual_revenu":38629,"pct_bb":110.4,"pct_br":45.9,"pct_lb":110.4,"pct_lr":100},{"budget_booking":85068,"budget_revenu":79113,"le2_booking":85068,"le3_revenu":45303,"pipe_total":5105,"pipe_70":0,"actual_booking":51934,"actual_revenu":45403,"pct_bb":61,"pct_br":57.4,"pct_lb":61,"pct_lr":100.2},{"budget_booking":108574,"budget_revenu":100974,"le2_booking":85674,"le3_revenu":82520,"pipe_total":728,"pipe_70":728,"actual_booking":55418,"actual_revenu":82520,"pct_bb":51,"pct_br":81.7,"pct_lb":64.7,"pct_lr":100},{"budget_booking":84828,"budget_revenu":78890,"le2_booking":85294,"le3_revenu":75897,"pipe_total":0,"pipe_70":0,"actual_booking":73615,"actual_revenu":75897,"pct_bb":86.8,"pct_br":96.2,"pct_lb":86.3,"pct_lr":100},{"budget_booking":41222,"budget_revenu":38337,"le2_booking":40330,"le3_revenu":18751,"pipe_total":null,"pipe_70":null,"actual_booking":25356,"actual_revenu":18751,"pct_bb":61.5,"pct_br":48.9,"pct_lb":62.9,"pct_lr":100},{"budget_booking":97516,"budget_revenu":90690,"le2_booking":100585,"le3_revenu":47188,"pipe_total":7600,"pipe_70":0,"actual_booking":83530,"actual_revenu":47188,"pct_bb":85.7,"pct_br":52,"pct_lb":83,"pct_lr":100},{"budget_booking":103662,"budget_revenu":96406,"le2_booking":107427,"le3_revenu":127068,"pipe_total":2595,"pipe_70":null,"actual_booking":103993,"actual_revenu":104708,"pct_bb":100.3,"pct_br":108.6,"pct_lb":96.8,"pct_lr":82.4},{"budget_booking":120939,"budget_revenu":112473,"le2_booking":124703,"le3_revenu":69811,"pipe_total":1575,"pipe_70":1575,"actual_booking":57714,"actual_revenu":107186,"pct_bb":47.7,"pct_br":95.3,"pct_lb":46.3,"pct_lr":153.5},{"budget_booking":96098,"budget_revenu":89371,"le2_booking":99183,"le3_revenu":69811,"pipe_total":37949,"pipe_70":33385,"actual_booking":35175,"actual_revenu":102277,"pct_bb":36.6,"pct_br":114.4,"pct_lb":35.5,"pct_lr":146.5}]},{"name":"Topo","data":[{"budget_booking":28620,"budget_revenu":26617,"le2_booking":28620,"le3_revenu":22518,"pipe_total":0,"pipe_70":0,"actual_booking":15570,"actual_revenu":22518,"pct_bb":54.4,"pct_br":84.6,"pct_lb":54.4,"pct_lr":100},{"budget_booking":43677,"budget_revenu":40620,"le2_booking":43677,"le3_revenu":6486,"pipe_total":0,"pipe_70":0,"actual_booking":16240,"actual_revenu":6486,"pct_bb":37.2,"pct_br":16,"pct_lb":37.2,"pct_lr":100},{"budget_booking":43738,"budget_revenu":40676,"le2_booking":43738,"le3_revenu":21186,"pipe_total":0,"pipe_70":0,"actual_booking":25107,"actual_revenu":21186,"pct_bb":57.4,"pct_br":52.1,"pct_lb":57.4,"pct_lr":100},{"budget_booking":41206,"budget_revenu":38321,"le2_booking":41206,"le3_revenu":22105,"pipe_total":306,"pipe_70":0,"actual_booking":32132,"actual_revenu":22105,"pct_bb":78,"pct_br":57.7,"pct_lb":78,"pct_lr":100},{"budget_booking":38705,"budget_revenu":35996,"le2_booking":38705,"le3_revenu":3019,"pipe_total":1773,"pipe_70":243,"actual_booking":10679,"actual_revenu":3019,"pct_bb":27.6,"pct_br":8.4,"pct_lb":27.6,"pct_lr":100},{"budget_booking":49310,"budget_revenu":45859,"le2_booking":48990,"le3_revenu":16160,"pipe_total":459,"pipe_70":0,"actual_booking":21564,"actual_revenu":16160,"pct_bb":43.7,"pct_br":35.2,"pct_lb":44,"pct_lr":100},{"budget_booking":38461,"budget_revenu":35769,"le2_booking":39414,"le3_revenu":31100,"pipe_total":0,"pipe_70":0,"actual_booking":15580,"actual_revenu":31000,"pct_bb":40.5,"pct_br":86.7,"pct_lb":39.5,"pct_lr":99.7},{"budget_booking":18577,"budget_revenu":17276,"le2_booking":18653,"le3_revenu":8001,"pipe_total":null,"pipe_70":null,"actual_booking":5350,"actual_revenu":8001,"pct_bb":28.8,"pct_br":46.3,"pct_lb":28.7,"pct_lr":100},{"budget_booking":44033,"budget_revenu":40951,"le2_booking":46698,"le3_revenu":36163,"pipe_total":2603,"pipe_70":728,"actual_booking":13756,"actual_revenu":36163,"pct_bb":31.2,"pct_br":88.3,"pct_lb":29.5,"pct_lr":100},{"budget_booking":46673,"budget_revenu":43406,"le2_booking":50569,"le3_revenu":18856,"pipe_total":1894,"pipe_70":364,"actual_booking":28550,"actual_revenu":13010,"pct_bb":61.2,"pct_br":30,"pct_lb":56.5,"pct_lr":69},{"budget_booking":54533,"budget_revenu":50716,"le2_booking":58430,"le3_revenu":13025,"pipe_total":null,"pipe_70":null,"actual_booking":13282,"actual_revenu":16523,"pct_bb":24.4,"pct_br":32.6,"pct_lb":22.7,"pct_lr":126.9},{"budget_booking":43209,"budget_revenu":40184,"le2_booking":46667,"le3_revenu":13025,"pipe_total":12608,"pipe_70":10178,"actual_booking":4810,"actual_revenu":15569,"pct_bb":11.1,"pct_br":38.7,"pct_lb":10.3,"pct_lr":119.5}]}]},lu:"11/12/2026",occup:[{"month":"Janvier","cap_mensura":44.5,"cap_covadis":101,"cap_topo":63,"cap_sglk":null,"cap_total":208.5,"planifies":172.5,"dispo_mensura":4,"dispo_covadis":16,"dispo_topo":16,"dispo_sglk":null,"dispo_total":36,"taux_occup":0.8273381294964028,"faf_mensura":0.842592592592593,"faf_covadis":0.799689440993789,"faf_topo":0.736111111111111,"faf_sglk":null,"fafp_mensura":0.75,"fafp_covadis":0.659937888198758,"fafp_topo":0.652777777777778,"fafp_sglk":null},{"month":"Février","cap_mensura":16.5,"cap_covadis":75.5,"cap_topo":45.5,"cap_sglk":null,"cap_total":137.5,"planifies":118,"dispo_mensura":1.5,"dispo_covadis":11,"dispo_topo":7,"dispo_sglk":null,"dispo_total":19.5,"taux_occup":0.8581818181818182,"faf_mensura":0.789473684210526,"faf_covadis":0.743478260869565,"faf_topo":0.778846153846154,"faf_sglk":null,"fafp_mensura":0.631578947368421,"fafp_covadis":0.560869565217391,"fafp_topo":0.740384615384615,"fafp_sglk":null},{"month":"Mars","cap_mensura":43,"cap_covadis":100.5,"cap_topo":44,"cap_sglk":null,"cap_total":187.5,"planifies":156.5,"dispo_mensura":3.5,"dispo_covadis":26.5,"dispo_topo":1,"dispo_sglk":null,"dispo_total":31,"taux_occup":0.8346666666666667,"faf_mensura":0.824275362318841,"faf_covadis":0.657142857142857,"faf_topo":0.92156862745098,"faf_sglk":null,"fafp_mensura":0.715579710144927,"fafp_covadis":0.528571428571429,"fafp_topo":0.843137254901961,"fafp_sglk":null},{"month":"Avril","cap_mensura":39,"cap_covadis":82,"cap_topo":40.5,"cap_sglk":null,"cap_total":161.5,"planifies":117.5,"dispo_mensura":3,"dispo_covadis":38,"dispo_topo":3,"dispo_sglk":null,"dispo_total":44,"taux_occup":0.7275541795665634,"faf_mensura":0.774253731343283,"faf_covadis":0.49625468164794,"faf_topo":0.9,"faf_sglk":null,"fafp_mensura":0.671641791044776,"fafp_covadis":0.411985018726592,"fafp_topo":0.75,"fafp_sglk":null},{"month":"Mai","cap_mensura":32,"cap_covadis":67,"cap_topo":21,"cap_sglk":null,"cap_total":120,"planifies":90.5,"dispo_mensura":4,"dispo_covadis":24,"dispo_topo":1.5,"dispo_sglk":null,"dispo_total":29.5,"taux_occup":0.7541666666666667,"faf_mensura":0.729166666666667,"faf_covadis":0.543032786885246,"faf_topo":0.895833333333333,"faf_sglk":null,"fafp_mensura":0.648148148148148,"fafp_covadis":0.440573770491803,"fafp_topo":0.8125,"fafp_sglk":null},{"month":"Juin","cap_mensura":47,"cap_covadis":97.5,"cap_topo":31,"cap_sglk":null,"cap_total":175.5,"planifies":150,"dispo_mensura":2,"dispo_covadis":21.5,"dispo_topo":2,"dispo_sglk":null,"dispo_total":25.5,"taux_occup":0.8547008547008547,"faf_mensura":0.838607594936709,"faf_covadis":0.760350318471338,"faf_topo":0.951219512195122,"faf_sglk":null,"fafp_mensura":0.712025316455696,"fafp_covadis":0.605095541401274,"fafp_topo":0.707317073170732,"fafp_sglk":null},{"month":"Juillet","cap_mensura":38,"cap_covadis":99,"cap_topo":45,"cap_sglk":null,"cap_total":182,"planifies":139,"dispo_mensura":3,"dispo_covadis":36.5,"dispo_topo":3.5,"dispo_sglk":null,"dispo_total":43,"taux_occup":0.7637362637362637,"faf_mensura":0.972222222222222,"faf_covadis":0.602866779089376,"faf_topo":0.887755102040816,"faf_sglk":null,"fafp_mensura":0.810185185185185,"fafp_covadis":0.526981450252951,"fafp_topo":0.846938775510204,"fafp_sglk":null},{"month":"Août","cap_mensura":31,"cap_covadis":35,"cap_topo":31,"cap_sglk":null,"cap_total":97,"planifies":54.5,"dispo_mensura":11.5,"dispo_covadis":16,"dispo_topo":15,"dispo_sglk":null,"dispo_total":42.5,"taux_occup":0.5618556701030928,"faf_mensura":0.575,"faf_covadis":0.434362934362934,"faf_topo":0.533333333333333,"faf_sglk":null,"fafp_mensura":0.4875,"fafp_covadis":0.366795366795367,"fafp_topo":0.533333333333333,"fafp_sglk":null},{"month":"Septembre","cap_mensura":46.5,"cap_covadis":93.5,"cap_topo":46,"cap_sglk":46,"cap_total":232,"planifies":194.5,"dispo_mensura":2,"dispo_covadis":20.5,"dispo_topo":3.5,"dispo_sglk":11.5,"dispo_total":37.5,"taux_occup":0.8383620689655172,"faf_mensura":0.91796875,"faf_covadis":0.714285714285714,"faf_topo":0.903846153846154,"faf_sglk":0.790909090909091,"fafp_mensura":0.869140625,"fafp_covadis":0.579365079365079,"fafp_topo":0.817307692307692,"fafp_sglk":0.627272727272727},{"month":"Octobre","cap_mensura":36,"cap_covadis":107.5,"cap_topo":37.5,"cap_sglk":44.8,"cap_total":225.8,"planifies":178,"dispo_mensura":2,"dispo_covadis":23,"dispo_topo":4,"dispo_sglk":18.8,"dispo_total":47.8,"taux_occup":0.7883082373782108,"faf_mensura":0.903755868544601,"faf_covadis":0.78968253968254,"faf_topo":0.75,"faf_sglk":0.62992125984252,"fafp_mensura":0.798122065727699,"fafp_covadis":0.67063492063492,"fafp_topo":0.598214285714286,"fafp_sglk":0.511811023622047},{"month":"Novembre","cap_mensura":39.5,"cap_covadis":96.3,"cap_topo":41,"cap_sglk":43.5,"cap_total":220.3,"planifies":181,"dispo_mensura":11.5,"dispo_covadis":15.8,"dispo_topo":1,"dispo_sglk":11,"dispo_total":39.3,"taux_occup":0.8216068996822514,"faf_mensura":0.645833333333333,"faf_covadis":0.815602836879433,"faf_topo":0.978723404255319,"faf_sglk":0.729166666666667,"fafp_mensura":0.583333333333333,"fafp_covadis":0.713652482269504,"fafp_topo":0.851063829787234,"fafp_sglk":0.677083333333333},{"month":"Décembre","cap_mensura":55.5,"cap_covadis":83,"cap_topo":30,"cap_sglk":42.3,"cap_total":210.8,"planifies":147,"dispo_mensura":18,"dispo_covadis":17.5,"dispo_topo":5,"dispo_sglk":23.3,"dispo_total":63.8,"taux_occup":0.6973434535104364,"faf_mensura":0.636792452830189,"faf_covadis":0.75678496868476,"faf_topo":0.604166666666667,"faf_sglk":0.457589285714286,"fafp_mensura":0.589622641509434,"fafp_covadis":0.683716075156576,"fafp_topo":0.520833333333333,"fafp_sglk":0.424107142857143}],occupLu:"11/12/2026"});
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='booking'&&!window._bl)loadBooking();
+  if(id==='revenu'&&!window._rl)loadRevenu();
+  if(id==='mois')loadMois();
+  if(id==='occup'&&!window._ol)loadOccup();
+  if(id==='proj')loadProj();
+}
+const EXCEL_FILE='Graph booking vs budget vs Pipe 2026 Weekly.xlsx';
+const OCCUP_FILE='Synthèse Tx Occup formateur 2025.xlsx';
+const OCCUP_SHEET='Synthèse 2026';
+const SHEET='Booking Pipe offers';
+const GROUPS={'Build & Secure':6,'Manage & Maintain':10,'Design & Engineer':12,'Total général':18};
+const SUB_GROUPS={
+  'Build & Secure':[{name:'CBYD',idx:7},{name:'Diag',idx:8},{name:'Risk Exposure',idx:9}],
+  'Manage & Maintain':[{name:'Coordin',idx:11}],
+  'Design & Engineer':[{name:'Elec & Gas',idx:13},{name:'Geo Expertise',idx:14},{name:'Infra by Mensura',idx:15},{name:'Infra by Covadis',idx:16},{name:'Topo',idx:17}],
+};
+let _subGroups={};
+let _selectedMois=null;
+let _moisGroups=null,_moisLu=null;
+let _selectedOccupMois=null;
+let _occupMonths=null;
+let _occupLu='—';
+const BU_NAMES=['Build & Secure','Manage & Maintain','Design & Engineer'];
+window.addEventListener('click',function(e){
+  const btnB=e.target.closest('[data-bu]');
+  if(btnB){openBuModal(parseInt(btnB.getAttribute('data-bu')));return;}
+  const btnR=e.target.closest('[data-rev]');
+  if(btnR)openRevModal(parseInt(btnR.getAttribute('data-rev')));
+  const btnM=e.target.closest('[data-mbu]');
+  if(btnM)openMoisBuModal(parseInt(btnM.getAttribute('data-mbu')));
+});
+const MS=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+const ML=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmt0=n=>{const v=Math.round(n||0);if(Math.abs(v)>=1e6)return(v/1e6).toFixed(2)+' M€';if(Math.abs(v)>=1e3)return Math.round(v/1e3)+' k€';return v.toLocaleString('fr-FR')+' €'};
+const fmt=n=>{if(!n)return'—';if(Math.abs(n)>=1e6)return(n/1e6).toFixed(2)+' M€';if(Math.abs(n)>=1e3)return Math.round(n/1e3)+' k€';return Math.round(n).toLocaleString('fr-FR')+' €'};
+const fmt2=n=>{if(!n)return'—';if(Math.abs(n)>=1e6)return(n/1e6).toFixed(2)+' M€';if(Math.abs(n)>=1e3)return(n/1e3).toFixed(2)+' k€';return n.toLocaleString('fr-FR')+' €'};
+const fmtE=n=>{if(!n&&n!==0)return'—';const s=n>=0?'+':'';if(Math.abs(n)>=1e6)return s+(n/1e6).toFixed(2)+' M€';if(Math.abs(n)>=1e3)return s+Math.round(n/1e3)+' k€';return s+Math.round(n).toLocaleString('fr-FR')+' €'};
+const pc=p=>p>=100?'pos':p>=80?'warn':'neg';
+const pill=p=>`<span class="pill ${pc(p)}">${p}%</span>`;
+const sum=(a,f,n)=>a.slice(0,n).reduce((s,m)=>s+(m[f]||0),0);
+function lmi(a){for(let i=11;i>=0;i--)if((a[i].actual_booking||0)>0)return i;return-1}
+function lmiR(a){for(let i=11;i>=0;i--)if((a[i].actual_revenu||0)>0)return i;return-1}
+// Dernier mois COMPLÈTEMENT TERMINÉ (basé sur la date du jour)
+function lmCompleted(){return Math.max(0,new Date().getMonth()-1);}
+// Mois en cours (0-indexé)
+function currentMonthIdx(){return new Date().getMonth();}
+
+function parseG(rows,ri,monthCols){const row=rows[ri]||[];return Array.from({length:12},(_,m)=>{const b=monthCols?monthCols[m]:(1+m*10);const n=i=>{const v=row[i];return(v==null||typeof v==='string')?null:Math.round(+v)};const p=i=>{const v=row[i];return(v==null||typeof v==='string')?0:Math.round(+v*1000)/10};const bb=n(b),brv=n(b+1),lb=n(b+2);const rvc=(()=>{const h=rows[5]||[];const f=re=>{for(let k=b;k<b+10;k++){const t=(typeof h[k]==='string')?h[k].trim().toLowerCase():'';if(re.test(t))return k}return -1};let k=f(/^le3s*rev/);if(k<0)k=f(/^le2s*rev/);return k>=0?k:b+3})();const lr=n(rvc),ab=n(b+6),ar=n(b+7);return{budget_booking:bb,budget_revenu:brv,le2_booking:lb,le3_revenu:lr,pipe_total:n(b+4),pipe_70:n(b+5),actual_booking:ab,actual_revenu:ar,pct_bb:bb?Math.round((ab||0)/bb*1000)/10:0,pct_br:brv?Math.round((ar||0)/brv*1000)/10:0,pct_lb:lb?Math.round((ab||0)/lb*1000)/10:0,pct_lr:lr?Math.round((ar||0)/lr*1000)/10:0}})}
+const gOpt=()=>{const isDark=(document.documentElement.getAttribute('data-theme')||'dark')==='dark';const gc=isDark?'rgba(255,255,255,.05)':'rgba(0,0,0,.07)';const tc=isDark?'#666':'#888';return{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:10}}},y:{grid:{color:gc},ticks:{color:tc,font:{size:10},callback:v=>fmt(v)}}}}};
+
+function renderBooking(groups,lu){
+  document.getElementById('b-update').textContent='MàJ : '+lu;
+  const total=groups['Total général'];
+  const G3=['Build & Secure','Manage & Maintain','Design & Engineer'].map(n=>({name:n,data:groups[n]}));
+  const lm=lmCompleted(),nM=lm+1;
+  window._lm=lm;
+  const abb=sum(total,'actual_booking',nM),bbb=sum(total,'budget_booking',nM);
+  const pbb=bbb>0?Math.round(abb/bbb*1000)/10:0;
+  const lbb=sum(total,'le2_booking',nM);
+  const plb=lbb>0?Math.round(abb/lbb*1000)/10:0;
+  const rp70=sum(total,'pipe_70',12)-sum(total,'pipe_70',nM);
+  const rbdg=sum(total,'budget_booking',12)-bbb;
+  const rle2=sum(total,'le2_booking',12)-lbb;
+  const rptot=sum(total,'pipe_total',12)-sum(total,'pipe_total',nM);
+  const cov=rbdg>0?Math.round(rp70/rbdg*1000)/10:0;
+  const covL=rle2>0?Math.round(rp70/rle2*1000)/10:0;
+  const covT=rbdg>0?Math.round(rptot/rbdg*1000)/10:0;
+  const covTL=rle2>0?Math.round(rptot/rle2*1000)/10:0;
+  const cls=v=>v>=80?'pos':v>=50?'warn':'neg';
+  let h=`<div class="slabel">Cumulé à fin ${MS[lm]} 2026</div><div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi ${pc(plb)}"><div class="kpi-g">Total — Actual Booking</div><div class="kpi-v">${fmt2(abb)}</div><div class="kpi-s">${pill(plb)}<span>vs LE2 ${fmt(lbb)}</span></div><div class="kpi-s">${pill(pbb)}<span>vs budget ${fmt(bbb)}</span></div></div>
+    <div class="kpi ${cls(covL)}"><div class="kpi-g">Pipe ≥70% — reste d'année</div><div class="kpi-v">${fmt(rp70)}</div><div class="kpi-s"><span class="pill ${cls(covL)}">${covL}%</span><span>couv. LE2 restant (${fmt(rle2)})</span></div><div class="kpi-s"><span class="pill ${cls(cov)}">${cov}%</span><span>couv. budget restant (${fmt(rbdg)})</span></div></div>
+    <div class="kpi ${cls(covTL)}"><div class="kpi-g">Pipe total pondéré — reste</div><div class="kpi-v">${fmt(rptot)}</div><div class="kpi-s"><span class="pill ${cls(covTL)}">${covTL}%</span><span>couv. LE2 restant (${fmt(rle2)})</span></div><div class="kpi-s"><span class="pill ${cls(covT)}">${covT}%</span><span>couv. budget restant (${fmt(rbdg)})</span></div></div>
+  </div>`;
+  h+=`<div class="slabel">Booking par Business Unit — cumulé à fin ${MS[lm]}</div><div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">`;
+  G3.forEach((g,gi)=>{
+    const gabook=sum(g.data,'actual_booking',nM),gbbook=sum(g.data,'budget_booking',nM);
+    const gp=gbbook>0?Math.round(gabook/gbbook*1000)/10:0;
+    const glbook=sum(g.data,'le2_booking',nM);
+    const glp=glbook>0?Math.round(gabook/glbook*1000)/10:0;
+    h+=`<div class="kpi ${pc(glp)}" data-bu="${gi}" style="cursor:pointer;" title="Cliquer pour voir le détail produits"><div class="kpi-g">${g.name} ↗</div><div class="kpi-v">${fmt2(gabook)}</div><div class="kpi-s">${pill(glp)}<span>vs ${fmt(glbook)} LE2 cumulé</span></div><div class="kpi-s">${pill(gp)}<span>vs ${fmt(gbbook)} budget cumulé</span></div></div>`;
+  });
+  h+=`</div>`;
+  h+=`<div class="slabel">PIPE PAR BUSINESS UNIT — 4 PROCHAINS MOIS</div><div class="pipe-row">`;
+  G3.forEach((g,gi)=>{const yn=lmi(g.data)+1;const sl=g.data.slice(yn,Math.min(yn+4,12));const mx=Math.max(1,...sl.map(m=>m.pipe_total||0));
+    h+=`<div class="pipe-card"><div class="pipe-name">${g.name}</div>`;
+    sl.forEach((m,j)=>{const i=yn+j;const pT=m.pipe_total||0,p70=m.pipe_70||0;
+      h+=`<div class="pmrow"><div class="pml">${MS[i]}</div><div><div class="bt" style="margin-bottom:2px"><div class="bf t" style="width:${Math.round(pT/mx*100)}%"></div></div><div class="bt"><div class="bf p" style="width:${Math.round(p70/mx*100)}%"></div></div></div><div class="pv">${fmt(pT)}</div></div>`;
+    });
+    h+=`<div style="display:flex;gap:12px;margin-top:10px;font-size:11px;color:#888"><span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:3px;border-radius:2px;background:#4d7cfe;display:inline-block"></span>Total</span><span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:3px;border-radius:2px;background:#5f9613;display:inline-block"></span>≥70%</span></div></div>`;
+  });
+  h+=`</div><div class="slabel">Détail mensuel</div><div class="chart-grid">
+    <div class="cc"><div class="ct">Booking mensuel — Total général<div class="leg"><div class="li2"><div class="ld" style="background:rgba(167,139,250,.5)"></div>LE2</div><div class="li2"><div class="ld" style="background:rgba(77,124,254,.5)"></div>Budget</div><div class="li2"><div class="ld" style="background:#5f9613"></div>Actual</div><div class="li2"><div class="ld" style="background:rgba(219,136,20,.7)"></div>Pipe ≥70%</div></div></div><div class="cs">Réels (barres) + pipeline pondéré (ligne)</div><div class="cw"><canvas id="c1"></canvas></div></div>
+    <div class="cc"><div class="ct">% vs LE2 et vs Budget par groupe</div><div class="cs" style="display:flex;gap:10px"><span style="color:#4d7cfe;font-size:11px">B&amp;S</span><span style="color:#a78bfa;font-size:11px">M&amp;M</span><span style="color:#5f9613;font-size:11px">D&amp;E</span></div><div class="cw"><canvas id="c2"></canvas></div></div>
+  </div>`;
+  h+=`<div class="slabel" style="margin-top:20px">Booking mensuel cumulé — Total général</div><div class="cc"><div class="ct">Cumulé YTD — écart au budget<div class="leg"><div class="li2"><div class="ld" style="background:rgba(95,150,19,.35)"></div>Avance</div><div class="li2"><div class="ld" style="background:rgba(226,75,74,.35)"></div>Retard</div><div class="li2"><div class="ld" style="background:rgba(77,124,254,.7)"></div>Budget cumulé</div><div class="li2"><div class="ld" style="background:rgba(219,136,20,.7)"></div>+ Pipe ≥70%</div><div class="li2"><div class="ld" style="background:rgba(167,139,250,.85)"></div>LE2 cumulé</div></div></div><div class="cs">Surface verte = réel au-dessus du budget, rouge = en dessous</div><div class="cw"><canvas id="c1c"></canvas></div></div>`;
+  h+=`<div class="slabel" style="margin-top:20px">Tableau mensuel — Total général</div><div class="tcard"><div class="th" style="grid-template-columns:90px repeat(5,1fr) 60px 60px"><span>Mois</span><span class="nr">Bdg Booking</span><span class="nr">LE2 Booking</span><span class="nr">Actual Booking</span><span class="nr">Pipe Total</span><span class="nr">Pipe ≥70%</span><span class="nr">% Bdg</span><span class="nr">% LE2</span></div>`;
+  total.forEach((m,i)=>{const has=(m.actual_booking||0)>0;
+    h+=`<div class="tr" style="grid-template-columns:90px repeat(5,1fr) 60px 60px"><span style="color:${i<=lm?'#ddd':'#666'}">${ML[i].slice(0,3)}</span><span class="nr">${fmt(m.budget_booking)}</span><span class="nr" style="color:#a78bfa">${fmt(m.le2_booking)}</span><span class="nr" style="color:${has?'#5f9613':'#666'}">${has?fmt(m.actual_booking):'—'}</span><span class="nr" style="color:#4d7cfe">${fmt(m.pipe_total)}</span><span class="nr" style="color:#5f9613">${fmt(m.pipe_70)}</span><span class="nr">${has?pill(m.pct_bb):'—'}</span><span class="nr" style="color:#a78bfa">${has?(m.pct_lb||0)+'%':'—'}</span></div>`;
+  });
+  h+=`</div><div style="height:32px"></div>`;
+  document.getElementById('b-content').innerHTML=h;
+  const o=gOpt();
+  const isDark=(document.documentElement.getAttribute('data-theme')||'dark')==='dark';
+  setTimeout(()=>{
+    new Chart(document.getElementById('c1').getContext('2d'),{data:{labels:MS,datasets:[{type:'bar',data:total.map((m,i)=>i<=lm?(m.actual_booking||null):null),backgroundColor:'rgba(95,150,19,.7)',borderColor:'#5f9613',borderWidth:1,borderRadius:2},{type:'bar',data:total.map(m=>m.le2_booking||0),backgroundColor:'rgba(167,139,250,.35)',borderColor:'rgba(167,139,250,.8)',borderWidth:1,borderRadius:2},{type:'bar',data:total.map(m=>m.budget_booking||0),backgroundColor:'rgba(77,124,254,.3)',borderColor:'rgba(77,124,254,.7)',borderWidth:1,borderRadius:2},{type:'line',data:total.map((m,i)=>i>lm?(m.pipe_70||0):null),borderColor:'rgba(219,136,20,.8)',backgroundColor:'rgba(219,136,20,.06)',fill:true,tension:.3,borderWidth:2,pointRadius:3,borderDash:[5,4]}]},options:o});
+    const gc=['#4d7cfe','#a78bfa','#5f9613'];
+    new Chart(document.getElementById('c2').getContext('2d'),{type:'line',data:{labels:MS.slice(0,nM),datasets:[...G3.map((g,i)=>({data:g.data.slice(0,nM).map(m=>m.pct_lb||null),borderColor:gc[i],backgroundColor:'transparent',tension:.3,borderWidth:2.5,pointRadius:3})),...G3.map((g,i)=>({data:g.data.slice(0,nM).map(m=>m.pct_bb||null),borderColor:gc[i],backgroundColor:'transparent',tension:.3,borderWidth:1.5,borderDash:[4,3],pointRadius:0})),{data:new Array(nM).fill(100),borderColor:isDark?'rgba(255,255,255,.12)':'rgba(0,0,0,.12)',backgroundColor:'transparent',borderWidth:1,borderDash:[4,4],pointRadius:0}]},options:{...o,scales:{...o.scales,y:{...o.scales.y,ticks:{...o.scales.y.ticks,callback:v=>v+'%'}}}}});
+    (function(){let ca=0,cb=0,cp=0,cl=0;const cumA=[],cumB=[],cumP=[],cumL=[];total.forEach((m,i)=>{cb+=m.budget_booking||0;cumB.push(cb);cl+=m.le2_booking||0;cumL.push(cl);if(i<=lm){ca+=m.actual_booking||0;cumA.push(ca);cp=ca;cumP.push(i===lm?ca:null);}else{cp+=m.pipe_70||0;cumA.push(null);cumP.push(cp);}});
+    new Chart(document.getElementById('c1c').getContext('2d'),{type:'line',data:{labels:MS,datasets:[
+      {label:'Budget cumulé',data:cumB,borderColor:'rgba(77,124,254,.85)',backgroundColor:'transparent',borderWidth:2,borderDash:[5,4],pointRadius:0,tension:.3,fill:false,order:3},
+      {label:'Actual cumulé',data:cumA,borderColor:'#5f9613',borderWidth:2.5,pointRadius:3,tension:.3,order:1,fill:{target:0,above:'rgba(95,150,19,.28)',below:'rgba(226,75,74,.28)'},backgroundColor:'rgba(95,150,19,.28)'},
+      {label:'+ Pipe ≥70% cumulé',data:cumP,borderColor:'rgba(219,136,20,.85)',backgroundColor:'transparent',borderWidth:2,borderDash:[5,4],pointRadius:3,tension:.3,fill:false,order:2},
+      {label:'LE2 cumulé',data:cumL,borderColor:'rgba(167,139,250,.9)',backgroundColor:'transparent',borderWidth:2,borderDash:[2,3],pointRadius:0,tension:.3,fill:false,order:4}
+    ]},options:o});})();
+  },50);
+}
+
+function renderRevenu(groups,lu){
+  document.getElementById('r-update').textContent='MàJ : '+lu;
+  const total=groups['Total général'];
+  const G3=['Build & Secure','Manage & Maintain','Design & Engineer'].map(n=>({name:n,data:groups[n]}));
+  const lm=lmCompleted(),nM=lm+1;
+  window._lm=lm;
+  const arev=sum(total,'actual_revenu',nM),brev=sum(total,'budget_revenu',nM);
+  const lrev=sum(total,'le3_revenu',nM),lrev_total=sum(total,'le3_revenu',12);
+  const plr=lrev>0?Math.round(arev/lrev*1000)/10:0;
+  const prev=brev>0?Math.round(arev/brev*1000)/10:0;
+  const brev_total=sum(total,'budget_revenu',12);
+  const ecart=arev-brev_total;
+  let h=`<div class="slabel">Cumulé à fin ${MS[lm]} 2026</div><div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi ${pc(plr)}"><div class="kpi-g">Total — Actual Revenu</div><div class="kpi-v">${fmt2(arev)}</div><div class="kpi-s">${pill(plr)}<span>vs LE3 ${fmt(lrev)}</span></div><div class="kpi-s">${pill(prev)}<span>vs budget ${fmt(brev)}</span></div></div>
+    <div class="kpi neu"><div class="kpi-g">Revenu annuel — objectifs</div><div class="kpi-v">${fmt(lrev_total)}</div><div class="kpi-s"><span>LE3 annuel · reste ${fmt0(Math.max(0,lrev_total-lrev))}</span></div><div class="kpi-s"><span>Budget annuel : ${fmt(brev_total)} · reste ${fmt0(Math.max(0,brev_total-brev))}</span></div></div>
+    <div class="kpi ${(arev-lrev_total)>=0?'pos':'neg'}"><div class="kpi-g">Écart vs objectif annuel</div><div class="kpi-v">${fmtE(arev-lrev_total)}</div><div class="kpi-s"><span>vs LE3 annuel · ${(arev-lrev_total)>=0?'au-dessus':'en dessous'}</span></div><div class="kpi-s"><span>vs budget annuel : ${fmtE(ecart)}</span></div></div>
+  </div>`;
+  h+=`<div class="slabel">Revenu par Business Unit — cumulé à fin ${MS[lm]}</div><div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">`;
+  G3.forEach((g,gi)=>{const garev=sum(g.data,'actual_revenu',nM),gbrev=sum(g.data,'budget_revenu',nM);const gp=gbrev>0?Math.round(garev/gbrev*1000)/10:0;const glrev=sum(g.data,'le3_revenu',nM);const glp=glrev>0?Math.round(garev/glrev*1000)/10:0;
+    h+=`<div class="kpi ${pc(glp)}" data-rev="${gi}" style="cursor:pointer;" title="Cliquer pour voir le détail produits"><div class="kpi-g">${g.name} ↗</div><div class="kpi-v">${fmt2(garev)}</div><div class="kpi-s">${pill(glp)}<span>vs ${fmt(glrev)} LE3 cumulé</span></div><div class="kpi-s">${pill(gp)}<span>vs ${fmt(gbrev)} budget cumulé</span></div></div>`;
+  });
+  h+=`</div><div class="slabel">Détail mensuel</div><div class="chart-grid">
+    <div class="cc"><div class="ct">Revenu mensuel — Total général<div class="leg"><div class="li2"><div class="ld" style="background:rgba(167,139,250,.5)"></div>LE3</div><div class="li2"><div class="ld" style="background:rgba(77,124,254,.5)"></div>Budget</div><div class="li2"><div class="ld" style="background:#db8814"></div>Actual</div></div></div><div class="cs">Réels vs LE3 et budget mensuels</div><div class="cw"><canvas id="r1"></canvas></div></div>
+    <div class="cc"><div class="ct">% Revenu vs LE3 et vs Budget</div><div class="cs" style="display:flex;gap:10px"><span style="color:#4d7cfe;font-size:11px">B&amp;S</span><span style="color:#a78bfa;font-size:11px">M&amp;M</span><span style="color:#5f9613;font-size:11px">D&amp;E</span></div><div class="cw"><canvas id="r2"></canvas></div></div>
+  </div>`;
+  h+=`<div class="slabel" style="margin-top:20px">Revenu mensuel cumulé — Total général</div><div class="cc"><div class="ct">Cumulé YTD — écart aux objectifs<div class="leg"><div class="li2"><div class="ld" style="background:rgba(95,150,19,.35)"></div>Avance</div><div class="li2"><div class="ld" style="background:rgba(226,75,74,.35)"></div>Retard</div><div class="li2"><div class="ld" style="background:rgba(167,139,250,.85)"></div>LE3 cumulé</div><div class="li2"><div class="ld" style="background:rgba(77,124,254,.7)"></div>Budget cumulé</div></div></div><div class="cs">Surfaces calculées vs LE3 cumulé · budget affiché en repère</div><div class="cw"><canvas id="r1c"></canvas></div></div>`;
+  h+=`<div class="slabel" style="margin-top:20px">Tableau mensuel — Total général</div><div class="tcard"><div class="th" style="grid-template-columns:90px 1fr 1fr 1fr 1fr 70px 70px"><span>Mois</span><span class="nr">Budget Revenu</span><span class="nr">LE3 Revenu</span><span class="nr">Actual Revenu</span><span class="nr">Écart</span><span class="nr">% BR</span><span class="nr">% LE3</span></div>`;
+  total.forEach((m,i)=>{const hasR=(m.actual_revenu||0)>0;const ec=hasR?(m.actual_revenu-m.budget_revenu):null;
+    h+=`<div class="tr" style="grid-template-columns:90px 1fr 1fr 1fr 1fr 70px 70px"><span style="color:${i<=lm?'#ddd':'#666'}">${ML[i].slice(0,3)}</span><span class="nr">${fmt(m.budget_revenu)}</span><span class="nr" style="color:#a78bfa">${fmt(m.le3_revenu)}</span><span class="nr" style="color:${hasR?'#db8814':'#666'}">${hasR?fmt(m.actual_revenu):'—'}</span><span class="nr" style="color:${ec==null?'#666':ec>=0?'#5f9613':'#fb0909'}">${ec==null?'—':fmtE(ec)}</span><span class="nr">${hasR?pill(m.pct_br):'—'}</span><span class="nr" style="color:#a78bfa">${hasR?(m.pct_lr||0)+'%':'—'}</span></div>`;
+  });
+  h+=`</div><div style="height:32px"></div>`;
+  document.getElementById('r-content').innerHTML=h;
+  const o=gOpt();
+  const isDark=(document.documentElement.getAttribute('data-theme')||'dark')==='dark';
+  setTimeout(()=>{
+    new Chart(document.getElementById('r1').getContext('2d'),{data:{labels:MS,datasets:[{type:'bar',data:total.map(m=>(m.actual_revenu||0)>0?m.actual_revenu:null),backgroundColor:'rgba(219,136,20,.7)',borderColor:'#db8814',borderWidth:1,borderRadius:2},{type:'bar',data:total.map(m=>m.le3_revenu||0),backgroundColor:'rgba(167,139,250,.35)',borderColor:'rgba(167,139,250,.8)',borderWidth:1,borderRadius:2},{type:'bar',data:total.map(m=>m.budget_revenu||0),backgroundColor:'rgba(77,124,254,.3)',borderColor:'rgba(77,124,254,.7)',borderWidth:1,borderRadius:2}]},options:o});
+    const gc=['#4d7cfe','#a78bfa','#5f9613'];
+    new Chart(document.getElementById('r2').getContext('2d'),{type:'line',data:{labels:MS.slice(0,nM),datasets:[...G3.map((g,i)=>({data:g.data.slice(0,nM).map(m=>m.pct_lr||null),borderColor:gc[i],backgroundColor:'transparent',tension:.3,borderWidth:2.5,pointRadius:3})),...G3.map((g,i)=>({data:g.data.slice(0,nM).map(m=>m.pct_br||null),borderColor:gc[i],backgroundColor:'transparent',tension:.3,borderWidth:1.5,borderDash:[4,3],pointRadius:0})),{data:new Array(nM).fill(100),borderColor:isDark?'rgba(255,255,255,.12)':'rgba(0,0,0,.12)',backgroundColor:'transparent',borderWidth:1,borderDash:[4,4],pointRadius:0}]},options:{...o,scales:{...o.scales,y:{...o.scales.y,ticks:{...o.scales.y.ticks,callback:v=>v+'%'}}}}});
+    (function(){let ca=0,cb=0,cl=0;const cumA=[],cumB=[],cumL=[];total.forEach((m,i)=>{cb+=m.budget_revenu||0;cumB.push(cb);cl+=m.le3_revenu||0;cumL.push(cl);if((m.actual_revenu||0)>0){ca+=m.actual_revenu;cumA.push(ca);}else{cumA.push(null);}});
+    new Chart(document.getElementById('r1c').getContext('2d'),{type:'line',data:{labels:MS,datasets:[
+      {label:'LE3 cumulé',data:cumL,borderColor:'rgba(167,139,250,.9)',backgroundColor:'transparent',borderWidth:2,borderDash:[2,3],pointRadius:0,tension:.3,fill:false,order:3},
+      {label:'Actual cumulé',data:cumA,borderColor:'#db8814',borderWidth:2.5,pointRadius:3,tension:.3,order:1,fill:{target:0,above:'rgba(95,150,19,.28)',below:'rgba(226,75,74,.28)'},backgroundColor:'rgba(95,150,19,.28)'},
+      {label:'Budget cumulé',data:cumB,borderColor:'rgba(77,124,254,.85)',backgroundColor:'transparent',borderWidth:2,borderDash:[5,4],pointRadius:0,tension:.3,fill:false,order:4}
+    ]},options:o});})();
+  },50);
+}
+
+async function loadExcel(onSuccess){
+  if(window.EMBEDDED_DATA){
+    const d=window.EMBEDDED_DATA;
+    _subGroups=d.subGroups||{};
+    onSuccess(d.groups||{},d.lu||'—');
+    return;
+  }
+  try{
+    const res=await fetch(EXCEL_FILE);
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const buf=await res.arrayBuffer();
+    const wb=XLSX.read(buf,{type:'array',cellDates:true});
+    const ws=wb.Sheets[SHEET];
+    if(!ws)throw new Error('Onglet introuvable');
+    const ref=XLSX.utils.decode_range(ws['!ref']);
+    const rows=[];
+    for(let r=0;r<=ref.e.r;r++){const row=[];for(let c=0;c<=ref.e.c;c++){const cell=ws[XLSX.utils.encode_cell({r,c})];row.push(cell?cell.v:null)}rows.push(row)}
+    const raw=rows[0]?.[1];let lu='11/12/2026';
+    if(!lu||lu==='—'){if(raw instanceof Date)lu=String(raw.getDate()).padStart(2,'0')+'/'+String(raw.getMonth()+1).padStart(2,'0')+'/'+raw.getFullYear();
+    else if(typeof raw==='number'){const d=XLSX.SSF.parse_date_code(raw);lu=String(d.d).padStart(2,'0')+'/'+String(d.m).padStart(2,'0')+'/'+d.y}}
+    const ML_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const hdrRow=rows[4]||[];
+    const _hdrLC=hdrRow.map(v=>(typeof v==='string')?v.trim().toLowerCase():v);
+    const monthCols=ML_EN.map(mn=>{const idx=_hdrLC.indexOf(mn.toLowerCase());return idx>=0?idx:(1+ML_EN.indexOf(mn)*10);});
+    const groups={};
+    for(const[name,idx]of Object.entries(GROUPS))groups[name]=parseG(rows,idx,monthCols);
+    _subGroups={};
+    for(const[bu,subs]of Object.entries(SUB_GROUPS)){_subGroups[bu]=subs.map(s=>({name:s.name,data:parseG(rows,s.idx,monthCols)}));}
+    onSuccess(groups,lu);
+  }catch(err){return err.message;}
+}
+function errBox(msg,id){document.getElementById(id).innerHTML='<div class="ebox"><h3>Fichier Excel non trouvé</h3><p>Déploie les deux fichiers ensemble :</p><code>index.html\nGraph booking vs budget vs Pipe 2026 Weekly.xlsx</code><p style="margin-top:10px;color:#fb0909;font-size:12px">'+msg+'</p></div>';}
+function closeBuModal(){
+  document.getElementById('bu-modal').classList.remove('open');
+  if(window._buChart){window._buChart.destroy();window._buChart=null;}
+}
+function openBuModal(idx){
+  const buName=BU_NAMES[idx];
+  const lm=window._lm||0,nM=lm+1;
+  const buData=(_subGroups[buName]||[]).reduce((acc,s)=>({
+    budget_booking:acc.budget_booking.map((v,i)=>v+(s.data[i].budget_booking||0)),
+    actual_booking:acc.actual_booking.map((v,i)=>v+(s.data[i].actual_booking||0)),
+    pipe_70:acc.pipe_70.map((v,i)=>v+(s.data[i].pipe_70||0)),
+  }),{budget_booking:new Array(12).fill(0),actual_booking:new Array(12).fill(0),pipe_70:new Array(12).fill(0)});
+  const subs=_subGroups[buName]||[];
+  document.getElementById('modal-title').textContent=buName+' — Détail produits';
+  let h='<div class="slabel" style="margin-top:0">Booking YTD à fin '+MS[lm]+'</div><div class="modal-kpi-grid">';
+  for(const s of subs){
+    const ab=sum(s.data,'actual_booking',nM),bb=sum(s.data,'budget_booking',nM),lb=sum(s.data,'le2_booking',nM);const pl=lb>0?Math.round(ab/lb*1000)/10:0;
+    const p=bb>0?Math.round(ab/bb*1000)/10:0;
+    h+=`<div class="kpi ${pc(p)}" style="padding:12px 14px"><div class="kpi-g">${s.name}</div><div class="kpi-v" style="font-size:16px">${fmt2(ab)}</div><div class="kpi-s">${pill(p)}<span>vs ${fmt(bb)}</span></div><div class="kpi-s">${pill(pl)}<span>vs ${fmt(lb)} LE2</span></div></div>`;
+  }
+  h+='</div>';
+  h+=`<div class="slabel">Booking vs Budget — ${buName}</div>`;
+  h+=`<div style="position:relative;height:200px;margin-bottom:16px"><canvas id="bu-chart"></canvas></div>`;
+  h+=`<div class="slabel">Booking cumulé — écart au budget</div><div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:6px;font-size:11px;color:var(--fg-muted)"><span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:rgba(95,150,19,.35)"></span>Avance</span><span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:rgba(226,75,74,.35)"></span>Retard</span><span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:rgba(77,124,254,.7)"></span>Budget</span><span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:rgba(219,136,20,.7)"></span>+ Pipe ≥70%</span></div><div style="position:relative;height:200px;margin-bottom:16px"><canvas id="bu-chart-cum"></canvas></div>`;
+  h+='<div class="slabel">Pipe — 4 prochains mois</div>';
+  for(const s of subs){
+    const yn=lmi(s.data)+1;
+    const sl=s.data.slice(yn,Math.min(yn+4,12));
+    if(!sl.length)continue;
+    const mx=Math.max(1,...sl.map(m=>m.pipe_total||0));
+    h+=`<div style="margin-bottom:14px"><div style="font-size:12px;font-weight:600;color:#ccc;margin-bottom:6px">${s.name}</div>`;
+    sl.forEach((m,j)=>{const i=yn+j;const pT=m.pipe_total||0,p70=m.pipe_70||0;
+      h+=`<div class="pmrow"><div class="pml">${MS[i]}</div><div><div class="bt" style="margin-bottom:2px"><div class="bf t" style="width:${Math.round(pT/mx*100)}%"></div></div><div class="bt"><div class="bf p" style="width:${Math.round(p70/mx*100)}%"></div></div></div><div class="pv">${fmt(pT)}</div></div>`;
+    });
+    h+='</div>';
+  }
+  document.getElementById('modal-body').innerHTML=h;
+  document.getElementById('bu-modal').classList.add('open');
+  if(window._buChart){window._buChart.destroy();window._buChart=null;}
+  setTimeout(()=>{
+    const ctx=document.getElementById('bu-chart');
+    if(!ctx)return;
+    window._buChart=new Chart(ctx,{
+      data:{labels:MS,datasets:[
+        {type:'bar',label:'Actual',data:buData.actual_booking.map((v,i)=>i<=lm?(v||null):null),backgroundColor:'rgba(95,150,19,.7)',borderColor:'#5f9613',borderWidth:1,borderRadius:2},
+        {type:'bar',label:'Budget',data:buData.budget_booking,backgroundColor:'rgba(77,124,254,.3)',borderColor:'rgba(77,124,254,.7)',borderWidth:1,borderRadius:2},
+      ]},
+      options:{...gOpt(),maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false}}}
+    });
+    const ctxC=document.getElementById('bu-chart-cum');
+    if(ctxC){let ca=0,cb=0,cp=0;const cumA=[],cumB=[],cumP=[];
+      for(let i=0;i<12;i++){cb+=buData.budget_booking[i]||0;cumB.push(cb);
+        if(i<=lm){ca+=buData.actual_booking[i]||0;cumA.push(ca);cp=ca;cumP.push(i===lm?ca:null);}
+        else{cp+=buData.pipe_70[i]||0;cumA.push(null);cumP.push(cp);}}
+      new Chart(ctxC,{type:'line',data:{labels:MS,datasets:[
+        {label:'Budget cumulé',data:cumB,borderColor:'rgba(77,124,254,.85)',backgroundColor:'transparent',borderWidth:2,borderDash:[5,4],pointRadius:0,tension:.3,fill:false,order:3},
+        {label:'Actual cumulé',data:cumA,borderColor:'#5f9613',borderWidth:2.5,pointRadius:3,tension:.3,order:1,fill:{target:0,above:'rgba(95,150,19,.28)',below:'rgba(226,75,74,.28)'},backgroundColor:'rgba(95,150,19,.28)'},
+        {label:'+ Pipe ≥70% cumulé',data:cumP,borderColor:'rgba(219,136,20,.85)',backgroundColor:'transparent',borderWidth:2,borderDash:[5,4],pointRadius:3,tension:.3,fill:false,order:2}
+      ]},options:{...gOpt(),maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false}}}});
+    }
+  },50);
+}
+function openRevModal(idx){
+  const buName=BU_NAMES[idx];
+  const lm=window._lm||0,nM=lm+1;
+  const buData=(_subGroups[buName]||[]).reduce((acc,s)=>({
+    budget_revenu:acc.budget_revenu.map((v,i)=>v+(s.data[i].budget_revenu||0)),
+    actual_revenu:acc.actual_revenu.map((v,i)=>v+(s.data[i].actual_revenu||0)),
+  }),{budget_revenu:new Array(12).fill(0),actual_revenu:new Array(12).fill(0)});
+  const subs=_subGroups[buName]||[];
+  document.getElementById('modal-title').textContent=buName+' — Détail Revenu';
+  let h='<div class="slabel" style="margin-top:0">Revenu YTD à fin '+MS[lm]+'</div><div class="modal-kpi-grid">';
+  for(const s of subs){
+    const ar=sum(s.data,'actual_revenu',nM),br=sum(s.data,'budget_revenu',nM),lr=sum(s.data,'le3_revenu',nM);const pl=lr>0?Math.round(ar/lr*1000)/10:0;
+    const p=br>0?Math.round(ar/br*1000)/10:0;
+    h+=`<div class="kpi ${pc(p)}" style="padding:12px 14px"><div class="kpi-g">${s.name}</div><div class="kpi-v" style="font-size:16px">${fmt2(ar)}</div><div class="kpi-s">${pill(p)}<span>vs ${fmt(br)}</span></div><div class="kpi-s">${pill(pl)}<span>vs ${fmt(lr)} LE3</span></div></div>`;
+  }
+  h+='</div>';
+  h+=`<div class="slabel">Revenu vs Budget — ${buName}</div>`;
+  h+=`<div style="position:relative;height:200px;margin-bottom:16px"><canvas id="rev-chart"></canvas></div>`;
+  h+=`<div class="slabel">Revenu cumulé — écart au budget</div><div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:6px;font-size:11px;color:var(--fg-muted)"><span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:rgba(95,150,19,.35)"></span>Avance</span><span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:rgba(226,75,74,.35)"></span>Retard</span><span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:rgba(77,124,254,.7)"></span>Budget</span></div><div style="position:relative;height:200px;margin-bottom:16px"><canvas id="rev-chart-cum"></canvas></div>`;
+  document.getElementById('modal-body').innerHTML=h;
+  document.getElementById('bu-modal').classList.add('open');
+  if(window._buChart){window._buChart.destroy();window._buChart=null;}
+  setTimeout(()=>{
+    const ctx=document.getElementById('rev-chart');
+    if(!ctx)return;
+    window._buChart=new Chart(ctx,{
+      data:{labels:MS,datasets:[
+        {type:'bar',label:'Actual Revenu',data:buData.actual_revenu.map(v=>v||null),backgroundColor:'rgba(219,136,20,.7)',borderColor:'#db8814',borderWidth:1,borderRadius:2},
+        {type:'bar',label:'Budget Revenu',data:buData.budget_revenu,backgroundColor:'rgba(77,124,254,.3)',borderColor:'rgba(77,124,254,.7)',borderWidth:1,borderRadius:2},
+      ]},
+      options:{...gOpt(),maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false}}}
+    });
+    const ctxC=document.getElementById('rev-chart-cum');
+    if(ctxC){let ca=0,cb=0;const cumA=[],cumB=[];
+      for(let i=0;i<12;i++){cb+=buData.budget_revenu[i]||0;cumB.push(cb);
+        if((buData.actual_revenu[i]||0)>0){ca+=buData.actual_revenu[i];cumA.push(ca);}else{cumA.push(null);}}
+      new Chart(ctxC,{type:'line',data:{labels:MS,datasets:[
+        {label:'Budget cumulé',data:cumB,borderColor:'rgba(77,124,254,.85)',backgroundColor:'transparent',borderWidth:2,borderDash:[5,4],pointRadius:0,tension:.3,fill:false,order:3},
+        {label:'Actual cumulé',data:cumA,borderColor:'#db8814',borderWidth:2.5,pointRadius:3,tension:.3,order:1,fill:{target:0,above:'rgba(95,150,19,.28)',below:'rgba(226,75,74,.28)'},backgroundColor:'rgba(95,150,19,.28)'}
+      ]},options:{...gOpt(),maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false}}}});
+    }
+  },50);
+}
+function renderMoisEnCours(groups,lu){
+  document.getElementById('m-update').textContent='MàJ : '+lu;
+  const total=groups['Total général'];
+  const G3=['Build & Secure','Manage & Maintain','Design & Engineer'].map(n=>({name:n,data:groups[n]}));
+  const cm=(_selectedMois!==null?_selectedMois:currentMonthIdx());
+  // Sélecteur de mois
+  const selHtml=MS.map((m,i)=>'<button onclick="changeMois('+i+')" style="padding:4px 10px;font-size:12px;border-radius:5px;border:1px solid '+(i===cm?'#4d7cfe':'rgba(0,0,0,0.15)')+';background:'+(i===cm?'#4d7cfe':'transparent')+';color:'+(i===cm?'#fff':'var(--fg)')+';cursor:pointer;font-family:inherit;">'+m+'</button>').join('');
+  const m=total[cm];
+  const abb=m.actual_booking||0,bbb=m.budget_booking||0,lbb=m.le2_booking||0;
+  const arev=m.actual_revenu||0,brev=m.budget_revenu||0,lrev=m.le3_revenu||0;
+  const plb=lbb>0?Math.round(abb/lbb*1000)/10:0,plr=lrev>0?Math.round(arev/lrev*1000)/10:0;
+  const pbb=bbb>0?Math.round(abb/bbb*1000)/10:0;
+  const prev=brev>0?Math.round(arev/brev*1000)/10:0;
+  const revRestant=Math.max(0,brev-arev);
+  const prevRestant=brev>0?Math.max(0,Math.round((1-arev/brev)*100)):0;
+  let h=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">${selHtml}</div>
+  <div class="slabel">Bilan en cours — ${MS[cm]} 2026</div>
+  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi ${pc(plb)}"><div class="kpi-g">Actual Booking</div><div class="kpi-v">${fmt2(abb)}</div><div class="kpi-s">${pill(plb)}<span>vs LE2 ${fmt(lbb)}</span></div><div class="kpi-s">${pill(pbb)}<span>vs budget ${fmt(bbb)}</span></div></div>
+    <div class="kpi neu"><div class="kpi-g">Booking restant</div><div class="kpi-v">${fmt0(Math.max(0,lbb-abb))}</div><div class="kpi-s"><span>vs LE2 : ${fmt0(Math.max(0,lbb-abb))} · ${lbb>0?Math.max(0,Math.round((1-abb/lbb)*100)):0}%</span></div><div class="kpi-s"><span>vs budget : ${fmt0(Math.max(0,bbb-abb))} · ${bbb>0?Math.max(0,Math.round((1-abb/bbb)*100)):0}%</span></div></div>
+    <div class="kpi neu"><div class="kpi-g">Pipe Total pondéré</div><div class="kpi-v">${fmt(m.pipe_total||0)}</div><div class="kpi-s"><span>dont ≥70% : ${fmt(m.pipe_70||0)}</span></div></div>
+    <div class="kpi ${pc(plr)}"><div class="kpi-g">Actual Revenu</div><div class="kpi-v">${fmt2(arev)}</div><div class="kpi-s">${pill(plr)}<span>vs LE3 ${fmt(lrev)}</span></div><div class="kpi-s">${pill(prev)}<span>vs budget ${fmt(brev)}</span></div></div>
+    <div class="kpi neu"><div class="kpi-g">Revenu restant</div><div class="kpi-v">${fmt0(Math.max(0,lrev-arev))}</div><div class="kpi-s"><span>vs LE3 : ${fmt0(Math.max(0,lrev-arev))} · ${lrev>0?Math.max(0,Math.round((1-arev/lrev)*100)):0}%</span></div><div class="kpi-s"><span>vs budget : ${fmt0(revRestant)} · ${prevRestant}%</span></div></div>
+    <div></div>
+  </div>`;
+  h+=`<div class="slabel">Détail par Business Unit — ${MS[cm]}</div><div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">`;
+  G3.forEach((g,gi)=>{
+    const mb=g.data[cm];
+    const ab=mb.actual_booking||0,bb=mb.budget_booking||0,ar=mb.actual_revenu||0,br=mb.budget_revenu||0;const lb=mb.le2_booking||0,lr=mb.le3_revenu||0;const plb2=lb>0?Math.round(ab/lb*1000)/10:0,plr2=lr>0?Math.round(ar/lr*1000)/10:0;
+    const pb=bb>0?Math.round(ab/bb*1000)/10:0;
+    const pr=br>0?Math.round(ar/br*1000)/10:0;
+    h+=`<div class="kpi ${pc(plb2)}" data-mbu="${gi}" style="cursor:pointer;" title="Cliquer pour voir le détail produits"><div class="kpi-g">${g.name} ↗</div>
+      <div style="font-size:11px;color:var(--fg-dim);margin-bottom:4px">Booking</div>
+      <div class="kpi-v" style="font-size:16px">${fmt2(ab)}</div>
+      <div class="kpi-s">${pill(plb2)}<span>vs ${fmt(lb)} LE2</span></div>
+      <div class="kpi-s">${pill(pb)}<span>vs ${fmt(bb)} budget</span></div>
+      <div style="font-size:11px;color:var(--fg-dim);margin:8px 0 3px">Revenu</div>
+      <div style="font-size:15px;font-weight:600;color:#db8814">${fmt2(ar)}</div>
+      <div class="kpi-s" style="margin-top:4px">${lr>0?pill(plr2):''}<span style="color:var(--fg-dim)">vs ${fmt(lr)} LE3</span></div>
+      <div class="kpi-s" style="margin-top:2px">${br>0?pill(pr):''}<span style="color:var(--fg-dim)">vs ${fmt(br)} budget</span></div>
+    </div>`;
+  });
+  h+=`</div>`;
+  h+=`<div class="slabel">Histogramme Booking vs LE2 — ${MS[cm]}</div><div class="cc" style="padding:16px"><div class="chart-wrap" style="height:200px"><canvas id="mc1l"></canvas></div></div>`;
+  h+=`<div class="slabel" style="margin-top:0">Histogramme Booking vs Budget — ${MS[cm]}</div><div class="cc" style="padding:16px"><div class="chart-wrap" style="height:200px"><canvas id="mc1"></canvas></div></div>`;
+  h+=`<div class="slabel" style="margin-top:0">Histogramme Revenu vs LE3 — ${MS[cm]}</div><div class="cc" style="padding:16px"><div class="chart-wrap" style="height:200px"><canvas id="mc2l"></canvas></div></div>`;
+  h+=`<div class="slabel" style="margin-top:0">Histogramme Revenu vs Budget — ${MS[cm]}</div><div class="cc" style="padding:16px"><div class="chart-wrap" style="height:200px"><canvas id="mc2"></canvas></div></div>`;
+  document.getElementById('m-content').innerHTML=h;
+  const o=gOpt();
+  const buLabels=G3.map(g=>g.name.replace('Design & Engineer','D&E').replace('Manage & Maintain','M&M').replace('Build & Secure','B&S'));
+  setTimeout(()=>{
+    new Chart(document.getElementById('mc1l'),{
+      type:'bar',
+      data:{labels:buLabels,datasets:[
+        {label:'Actual',data:G3.map(g=>g.data[cm].actual_booking||0),backgroundColor:'rgba(95,150,19,.7)',borderColor:'#5f9613',borderWidth:1,borderRadius:3},
+        {label:'LE2',data:G3.map(g=>g.data[cm].le2_booking||0),backgroundColor:'rgba(167,139,250,.35)',borderColor:'rgba(167,139,250,.8)',borderWidth:1,borderRadius:3},
+      ]},
+      options:{...o,scales:{...o.scales,y:{...o.scales.y,ticks:{...o.scales.y.ticks,callback:v=>fmt(v)}}}}
+    });
+    new Chart(document.getElementById('mc2l'),{
+      type:'bar',
+      data:{labels:buLabels,datasets:[
+        {label:'Actual',data:G3.map(g=>g.data[cm].actual_revenu||0),backgroundColor:'rgba(219,136,20,.7)',borderColor:'#db8814',borderWidth:1,borderRadius:3},
+        {label:'LE3',data:G3.map(g=>g.data[cm].le3_revenu||0),backgroundColor:'rgba(167,139,250,.35)',borderColor:'rgba(167,139,250,.8)',borderWidth:1,borderRadius:3},
+      ]},
+      options:{...o,scales:{...o.scales,y:{...o.scales.y,ticks:{...o.scales.y.ticks,callback:v=>fmt(v)}}}}
+    });
+    new Chart(document.getElementById('mc1'),{
+      type:'bar',
+      data:{labels:buLabels,datasets:[
+        {label:'Actual',data:G3.map(g=>g.data[cm].actual_booking||0),backgroundColor:'rgba(95,150,19,.7)',borderColor:'#5f9613',borderWidth:1,borderRadius:3},
+        {label:'Budget',data:G3.map(g=>g.data[cm].budget_booking||0),backgroundColor:'rgba(77,124,254,.3)',borderColor:'rgba(77,124,254,.7)',borderWidth:1,borderRadius:3},
+      ]},
+      options:{...o,scales:{...o.scales,y:{...o.scales.y,ticks:{...o.scales.y.ticks,callback:v=>fmt(v)}}}}
+    });
+    new Chart(document.getElementById('mc2'),{
+      type:'bar',
+      data:{labels:buLabels,datasets:[
+        {label:'Actual',data:G3.map(g=>g.data[cm].actual_revenu||0),backgroundColor:'rgba(219,136,20,.7)',borderColor:'#db8814',borderWidth:1,borderRadius:3},
+        {label:'Budget',data:G3.map(g=>g.data[cm].budget_revenu||0),backgroundColor:'rgba(77,124,254,.3)',borderColor:'rgba(77,124,254,.7)',borderWidth:1,borderRadius:3},
+      ]},
+      options:{...o,scales:{...o.scales,y:{...o.scales.y,ticks:{...o.scales.y.ticks,callback:v=>fmt(v)}}}}
+    });
+  },50);
+}
+function openMoisBuModal(idx){
+  const buName=BU_NAMES[idx];
+  const cm=(_selectedMois!==null?_selectedMois:currentMonthIdx());
+  const subs=_subGroups[buName]||[];
+  let h='<div class="slabel" style="margin-top:0">Booking — '+MS[cm]+'</div><div class="modal-kpi-grid">';
+  for(const s of subs){
+    const ab=s.data[cm].actual_booking||0,bb=s.data[cm].budget_booking||0,lb=s.data[cm].le2_booking||0;const pl=lb>0?Math.round(ab/lb*1000)/10:0;
+    const p=bb>0?Math.round(ab/bb*1000)/10:0;
+    h+=`<div class="kpi ${pc(p)}" style="padding:12px 14px"><div class="kpi-g">${s.name}</div><div class="kpi-v" style="font-size:16px">${fmt2(ab)}</div><div class="kpi-s">${pill(p)}<span>vs ${fmt(bb)}</span></div><div class="kpi-s">${pill(pl)}<span>vs ${fmt(lb)} LE2</span></div></div>`;
+  }
+  h+='</div>';
+  h+='<div class="slabel">Revenu — '+MS[cm]+'</div><div class="modal-kpi-grid">';
+  for(const s of subs){
+    const ar=s.data[cm].actual_revenu||0,br=s.data[cm].budget_revenu||0,lr=s.data[cm].le3_revenu||0;const pl=lr>0?Math.round(ar/lr*1000)/10:0;
+    const p=br>0?Math.round(ar/br*1000)/10:0;
+    h+=`<div class="kpi ${pc(p)}" style="padding:12px 14px;border-left-color:#db8814"><div class="kpi-g">${s.name}</div><div class="kpi-v" style="font-size:16px;color:#db8814">${fmt2(ar)}</div><div class="kpi-s">${pill(p)}<span>vs ${fmt(br)}</span></div><div class="kpi-s">${pill(pl)}<span>vs ${fmt(lr)} LE3</span></div></div>`;
+  }
+  h+='</div>';
+  h+=`<div class="slabel">Booking vs Budget Booking — ${MS[cm]}</div><div style="position:relative;height:200px;margin-bottom:16px"><canvas id="mbu-chart1"></canvas></div>`;
+  h+=`<div class="slabel">Revenu vs Budget Revenu — ${MS[cm]}</div><div style="position:relative;height:200px;margin-bottom:8px"><canvas id="mbu-chart2"></canvas></div>`;
+  document.getElementById('modal-body').innerHTML=h;
+  document.getElementById('bu-modal').classList.add('open');
+  if(window._buChart){window._buChart.destroy();window._buChart=null;}
+  setTimeout(()=>{
+    const labels=subs.map(s=>s.name);
+    const oM={...gOpt(),maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false}}};
+    window._buChart=new Chart(document.getElementById('mbu-chart1'),{type:'bar',data:{labels,datasets:[
+      {label:'Actual',data:subs.map(s=>s.data[cm].actual_booking||0),backgroundColor:'rgba(95,150,19,.7)',borderColor:'#5f9613',borderWidth:1,borderRadius:3},
+      {label:'Budget',data:subs.map(s=>s.data[cm].budget_booking||0),backgroundColor:'rgba(77,124,254,.3)',borderColor:'rgba(77,124,254,.7)',borderWidth:1,borderRadius:3},
+    ]},options:oM});
+    new Chart(document.getElementById('mbu-chart2'),{type:'bar',data:{labels,datasets:[
+      {label:'Actual',data:subs.map(s=>s.data[cm].actual_revenu||0),backgroundColor:'rgba(219,136,20,.7)',borderColor:'#db8814',borderWidth:1,borderRadius:3},
+      {label:'Budget',data:subs.map(s=>s.data[cm].budget_revenu||0),backgroundColor:'rgba(77,124,254,.3)',borderColor:'rgba(77,124,254,.7)',borderWidth:1,borderRadius:3},
+    ]},options:oM});
+  },50);
+}
+async function loadMois(){const err=await loadExcel((g,lu)=>{_moisGroups=g;_moisLu=lu;if(_selectedMois===null)_selectedMois=currentMonthIdx();renderMoisEnCours(g,lu);});if(err)errBox(err,'m-content');}
+function changeMois(idx){_selectedMois=idx;if(_moisGroups)renderMoisEnCours(_moisGroups,_moisLu);}
+function changeOccupMois(idx){
+  _selectedOccupMois=idx;
+  if(!_occupMonths)return;
+  const lbl=document.getElementById('occup-mois-label');
+  if(lbl)lbl.textContent='Détail par solution — '+MS[idx]+' 2026';
+  const sel=document.getElementById('occup-mois-sel');
+  if(sel)sel.innerHTML=MS.map((m,i)=>'<button onclick="changeOccupMois('+i+')" style="padding:4px 10px;font-size:12px;border-radius:5px;border:1px solid '+(i===idx?'#4d7cfe':'rgba(0,0,0,0.15)')+';background:'+(i===idx?'#4d7cfe':'transparent')+';color:'+(i===idx?'#fff':'var(--fg)')+';cursor:pointer;font-family:inherit;">'+m+'</button>').join('');
+  const cards=document.getElementById('occup-mois-cards');
+  if(cards)cards.innerHTML=renderOccupMoisCard(_occupMonths,idx);
+}
+function renderOccupMoisCard(months,cm){
+  const GROUPS_O=['Infra by Mensura','Infra by COVADIS','Elec&Gas Topo','SOGELINK'];
+  const capKeys=['cap_mensura','cap_covadis','cap_topo','cap_sglk'];
+  const dispoKeys=['dispo_mensura','dispo_covadis','dispo_topo','dispo_sglk'];
+  const fafKeys=['faf_mensura','faf_covadis','faf_topo','faf_sglk'];
+  const fafpKeys=['fafp_mensura','fafp_covadis','fafp_topo','fafp_sglk'];
+  const colors=['#4d7cfe','#a78bfa','#5f9613','#E75F25'];
+  const fmt1=n=>n==null?'—':Math.round(n*10)/10;
+  const pctFmt=n=>n==null?'—':Math.round(n*1000)/10+'%';
+  const m=months[cm];
+  let h=`<div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:0">`;
+  GROUPS_O.forEach((g,gi)=>{
+    if(!m){h+=`<div class="kpi neu"><div class="kpi-g">${g}</div><div class="kpi-v" style="font-size:14px;color:var(--fg-dim)">—</div></div>`;return;}
+    const cap=m[capKeys[gi]]||0;
+    const dispo=m[dispoKeys[gi]];
+    const faf=m[fafKeys[gi]];
+    const fafp=m[fafpKeys[gi]];
+    const planif=cap>0&&dispo!=null?cap-dispo:null;
+    const col=colors[gi];
+    const metric=(lbl,val)=>`<div><div style="font-size:10px;color:var(--fg-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px">${lbl}</div><div style="font-size:15px;font-weight:600;color:var(--fg)">${val}</div></div>`;
+    h+=`<div class="kpi neu" style="border-left:3px solid ${col};border-top:2px solid ${col}22">
+      <div class="kpi-g" style="color:${col};margin-bottom:10px">${g}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px">
+        ${metric('FàF péda seul', fafp!=null?pctFmt(fafp):'<span style="color:var(--fg-dim2);font-size:11px">n/d</span>')}
+        ${metric('FàF + transport', pctFmt(faf))}
+        ${metric('Jours planifiés', (planif!=null?fmt1(planif)+' j':'—'))}
+        ${metric('Dispo restante', (dispo!=null?fmt1(dispo)+' j':'—'))}
+      </div>
+    </div>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+function renderOccup(months, lu){
+  document.getElementById('o-update').textContent='MàJ : '+lu;
+  const lmC=currentMonthIdx();
+  const cm=(_selectedOccupMois!==null?_selectedOccupMois:lmC);
+  const valid=months.filter((m,i)=>i<=lmC&&m.cap_total>0);
+  const lm=valid.length-1;
+  const ytdPlan=valid.reduce((s,m)=>s+(m.planifies||0),0);
+  const ytdCap=valid.reduce((s,m)=>s+(m.cap_total||0),0);
+  const ytdDispo=valid.reduce((s,m)=>s+(m.dispo_total||0),0);
+  const ytdOccup=ytdCap>0?Math.round(ytdPlan/ytdCap*1000)/10:0;
+  const ocCls=ytdOccup>=80?'pos':ytdOccup>=60?'warn':'neg';
+  const fmt1=n=>n==null?'—':Math.round(n*10)/10;
+  const pct=n=>n==null?'—':Math.round(n*1000)/10+'%';
+  const avgK=(m,ks)=>{const v=ks.map(k=>m[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const avgGlobal=pre=>{const v=valid.map(m=>avgK(m,[pre+'_mensura',pre+'_covadis',pre+'_topo',pre+'_sglk'])).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const GROUPS_O=['Infra by Mensura','Infra by COVADIS','Elec&Gas Topo','SOGELINK'];
+  const capKeys=['cap_mensura','cap_covadis','cap_topo','cap_sglk'];
+  const dispoKeys=['dispo_mensura','dispo_covadis','dispo_topo','dispo_sglk'];
+  const fafKeys=['faf_mensura','faf_covadis','faf_topo','faf_sglk'];
+  const selHtml=MS.map((m,i)=>'<button onclick="changeOccupMois('+i+')" style="padding:4px 10px;font-size:12px;border-radius:5px;border:1px solid '+(i===cm?'#4d7cfe':'rgba(0,0,0,0.15)')+';background:'+(i===cm?'#4d7cfe':'transparent')+';color:'+(i===cm?'#fff':'var(--fg)')+';cursor:pointer;font-family:inherit;">'+m+'</button>').join('');
+  let h=`<div style="background:var(--panel-alt,rgba(77,124,254,0.05));border:2px solid rgba(77,124,254,0.35);border-radius:10px;padding:16px 16px 12px;margin-bottom:20px">
+    <div id="occup-mois-label" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#4d7cfe;margin-bottom:10px">Détail par solution — ${MS[cm]} 2026</div>
+    <div id="occup-mois-sel" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">${selHtml}</div>
+    <div id="occup-mois-cards">${renderOccupMoisCard(months,cm)}</div>
+  </div>
+  <div class="slabel">Cumulé à fin ${MS[lmC]} 2026</div>
+  <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi neu"><div class="kpi-g">FàF péda seul moyen (Global)</div><div class="kpi-v">${pct(avgGlobal('fafp'))}</div><div class="kpi-s"><span>ratio face à face pédagogique seul</span></div></div>
+    <div class="kpi neu"><div class="kpi-g">FàF péda + transport moyen (Global)</div><div class="kpi-v">${pct(avgGlobal('faf'))}</div><div class="kpi-s"><span>ratio face à face + transport</span></div></div>
+    <div class="kpi neu"><div class="kpi-g">Jours planifiés YTD</div><div class="kpi-v">${fmt1(ytdPlan)} j</div><div class="kpi-s"><span>sur ${fmt1(ytdCap)} j capacité</span></div></div>
+    <div class="kpi neu"><div class="kpi-g">Jours non utilisés pour la formation</div><div class="kpi-v">${fmt1(ytdDispo)} j</div><div class="kpi-s"><span>disponibilité restante cumulée</span></div></div>
+  </div>`;
+  h+=`<div class="slabel">Par solution — Face à face péda + transport (cumulé YTD)</div><div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">`;
+  const colors_o=['#4d7cfe','#a78bfa','#5f9613','#E75F25'];
+  GROUPS_O.forEach((g,gi)=>{
+    const vg=valid.filter(m=>m[capKeys[gi]]>0);
+    const gDispoYTD=vg.reduce((s,m)=>s+(m[dispoKeys[gi]]||0),0);
+    const gFaf=valid.filter(m=>m[fafKeys[gi]]!=null);
+    const gFafMoy=gFaf.length>0?Math.round(gFaf.reduce((s,m)=>s+m[fafKeys[gi]],0)/gFaf.length*1000)/10:null;
+    const col=colors_o[gi];
+    h+=`<div class="kpi neu" style="border-left:3px solid ${col}">
+      <div class="kpi-g" style="color:${col}">${g}</div>
+      <div class="kpi-v" style="font-size:28px">${gFafMoy!=null?gFafMoy+'%':'—'}</div>
+      <div class="kpi-s" style="flex-direction:column;align-items:flex-start;gap:2px">
+        <span>Dispo cumulée : <strong style="color:var(--fg)">${fmt1(gDispoYTD)} j</strong></span>
+      </div>
+    </div>`;
+  });
+  h+=`</div>`;
+  h+=`<div class="slabel">Détail mensuel</div><div class="chart-grid">
+    <div class="cc"><div class="ct">Planifiés vs Capacité (j)<div class="leg"><div class="li2"><div class="ld" style="background:rgba(95,150,19,.7)"></div>Planifiés</div><div class="li2"><div class="ld" style="background:rgba(77,124,254,.3)"></div>Capacité</div></div></div><div class="cs">Jours par mois</div><div class="cw"><canvas id="oc1"></canvas></div></div>
+    <div class="cc"><div class="ct">FàF pédagogique + transport par solution<div class="leg"><div class="li2"><div class="ld" style="background:#4d7cfe"></div>Mensura</div><div class="li2"><div class="ld" style="background:#a78bfa"></div>COVADIS</div><div class="li2"><div class="ld" style="background:#5f9613"></div>Elec&Gas</div><div class="li2"><div class="ld" style="background:#E75F25"></div>Sogelink</div></div></div><div class="cs">Ratio FàF + transport par solution</div><div class="cw"><canvas id="oc2"></canvas></div></div>
+  </div>`;
+  h+=`<div class="slabel" style="margin-top:0">Disponibilité restante & FàF pédagogique seul</div><div class="chart-grid">
+    <div class="cc"><div class="ct">Disponibilité par solution (j)<div class="leg"><div class="li2"><div class="ld" style="background:#4d7cfe"></div>Mensura</div><div class="li2"><div class="ld" style="background:#a78bfa"></div>COVADIS</div><div class="li2"><div class="ld" style="background:#5f9613"></div>Elec&Gas Topo</div><div class="li2"><div class="ld" style="background:#E75F25"></div>Sogelink</div></div></div><div class="cs">Jours non occupés par mois</div><div class="cw"><canvas id="oc3"></canvas></div></div>
+    <div class="cc"><div class="ct">FàF pédagogique seul par solution<div class="leg"><div class="li2"><div class="ld" style="background:#4d7cfe"></div>Mensura</div><div class="li2"><div class="ld" style="background:#a78bfa"></div>COVADIS</div><div class="li2"><div class="ld" style="background:#5f9613"></div>Elec&Gas</div><div class="li2"><div class="ld" style="background:#E75F25"></div>Sogelink</div></div></div><div class="cs">Ratio FàF péda seul par solution</div><div class="cw"><canvas id="oc4"></canvas></div></div>
+  </div>`;
+  document.getElementById('o-content').innerHTML=h;
+  const mLabels=months.map(m=>m.month.slice(0,3));
+  const o=gOpt();
+  const oPct={...o,scales:{...o.scales,y:{...o.scales.y,ticks:{...o.scales.y.ticks,callback:v=>v+'%'}}}};
+  const oDays={...o,scales:{...o.scales,y:{...o.scales.y,ticks:{...o.scales.y.ticks,callback:v=>v+' j'}}}};
+  setTimeout(()=>{
+    new Chart(document.getElementById('oc1'),{data:{labels:mLabels,datasets:[
+      {type:'bar',label:'Planifiés',data:months.map(m=>m.planifies||0),backgroundColor:'rgba(95,150,19,.7)',borderColor:'#5f9613',borderWidth:1,borderRadius:2},
+      {type:'bar',label:'Capacité',data:months.map(m=>m.cap_total||0),backgroundColor:'rgba(77,124,254,.3)',borderColor:'rgba(77,124,254,.7)',borderWidth:1,borderRadius:2},
+    ]},options:oDays});
+    new Chart(document.getElementById('oc2'),{data:{labels:mLabels,datasets:[
+      {type:'line',label:'Mensura',data:months.map(m=>m.faf_mensura!=null?Math.round(m.faf_mensura*1000)/10:null),borderColor:'#4d7cfe',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3},
+      {type:'line',label:'COVADIS',data:months.map(m=>m.faf_covadis!=null?Math.round(m.faf_covadis*1000)/10:null),borderColor:'#a78bfa',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3},
+      {type:'line',label:'Elec&Gas Topo',data:months.map(m=>m.faf_topo!=null?Math.round(m.faf_topo*1000)/10:null),borderColor:'#5f9613',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3},
+      {type:'line',label:'Sogelink',data:months.map(m=>m.faf_sglk!=null?Math.round(m.faf_sglk*1000)/10:null),borderColor:'#E75F25',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3},
+    ]},options:oPct});
+    new Chart(document.getElementById('oc3'),{data:{labels:mLabels,datasets:[
+      {type:'bar',label:'Mensura',data:months.map(m=>m.dispo_mensura||0),backgroundColor:'rgba(77,124,254,.7)',borderColor:'#4d7cfe',borderWidth:1,borderRadius:2},
+      {type:'bar',label:'COVADIS',data:months.map(m=>m.dispo_covadis||0),backgroundColor:'rgba(167,139,250,.7)',borderColor:'#a78bfa',borderWidth:1,borderRadius:2},
+      {type:'bar',label:'Elec&Gas Topo',data:months.map(m=>m.dispo_topo||0),backgroundColor:'rgba(95,150,19,.7)',borderColor:'#5f9613',borderWidth:1,borderRadius:2},
+      {type:'bar',label:'Sogelink',data:months.map(m=>m.dispo_sglk||0),backgroundColor:'rgba(231,95,37,.7)',borderColor:'#E75F25',borderWidth:1,borderRadius:2},
+    ]},options:oDays});
+    new Chart(document.getElementById('oc4'),{data:{labels:mLabels,datasets:[
+      {type:'line',label:'Mensura',data:months.map(m=>m.fafp_mensura!=null?Math.round(m.fafp_mensura*1000)/10:null),borderColor:'#4d7cfe',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3},
+      {type:'line',label:'COVADIS',data:months.map(m=>m.fafp_covadis!=null?Math.round(m.fafp_covadis*1000)/10:null),borderColor:'#a78bfa',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3},
+      {type:'line',label:'Elec&Gas Topo',data:months.map(m=>m.fafp_topo!=null?Math.round(m.fafp_topo*1000)/10:null),borderColor:'#5f9613',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3},
+      {type:'line',label:'Sogelink',data:months.map(m=>m.fafp_sglk!=null?Math.round(m.fafp_sglk*1000)/10:null),borderColor:'#E75F25',backgroundColor:'transparent',tension:.3,borderWidth:2,pointRadius:3},
+    ]},options:{...oPct,scales:{...oPct.scales,y:{...oPct.scales.y,min:0,max:100}}}});
+  },50);
+}
+function parseOccupRows(rows){
+  const norm=v=>String(v==null?'':v).normalize('NFD').split('').map(ch=>ch.charCodeAt(0)===160?' ':ch).filter(ch=>ch.charCodeAt(0)<128).join('').toLowerCase().split(' ').filter(Boolean).join(' ');
+  const SOL={'infra by mensura':'mensura','infra by covadis':'covadis','elec&gas topo':'topo','sogelink':'sglk','total':'total','planifies':'planifies'};
+  let hr=-1;
+  for(let r=0;r<Math.min(rows.length,12);r++){if((rows[r]||[]).some(v=>norm(v)==='infra by mensura')){hr=r;break;}}
+  if(hr<1)throw new Error("En-têtes (Infra by Mensura, Infra by COVADIS...) introuvables dans l'onglet");
+  const blk=rows[hr-1]||[],nm=rows[hr]||[];
+  const map={};let cur='';
+  for(let c=0;c<Math.max(blk.length,nm.length);c++){
+    const b=norm(blk[c]);
+    if(b){cur=b.indexOf('capac')===0?'cap':b.indexOf('dispo')===0?'dispo':b.indexOf('faf')===0?(b.indexOf('transport')>=0?'faf':'fafp'):'';}
+    const k=SOL[norm(nm[c])];
+    if(!cur||!k)continue;
+    const key=cur+'_'+k;
+    if(!(key in map))map[key]=c;
+  }
+  const need=['cap_mensura','cap_covadis','cap_topo','cap_total','dispo_mensura','dispo_covadis','dispo_topo','dispo_total','faf_mensura','faf_covadis','faf_topo'];
+  const miss=need.filter(k=>!(k in map));
+  if(miss.length)throw new Error('Colonnes introuvables : '+miss.join(', '));
+  const months=[];
+  for(let i=hr+1;i<rows.length&&months.length<12;i++){
+    const row=rows[i]||[];
+    const lab=row[1];
+    if(!lab||norm(lab)==='total')break;
+    const n=k=>{if(!(k in map))return null;const v=row[map[k]];return typeof v==='number'?v:null;};
+    const capT=n('cap_total')||0,dispoT=n('dispo_total')||0;
+    const pl=n('cap_planifies');
+    const plan=pl!=null?pl:Math.max(0,capT-dispoT);
+    months.push({month:lab,cap_mensura:n('cap_mensura'),cap_covadis:n('cap_covadis'),cap_topo:n('cap_topo'),cap_sglk:n('cap_sglk'),cap_total:capT,planifies:plan,
+      dispo_mensura:n('dispo_mensura'),dispo_covadis:n('dispo_covadis'),dispo_topo:n('dispo_topo'),dispo_sglk:n('dispo_sglk'),dispo_total:dispoT,taux_occup:capT>0?plan/capT:0,
+      faf_mensura:n('faf_mensura'),faf_covadis:n('faf_covadis'),faf_topo:n('faf_topo'),faf_sglk:n('faf_sglk'),
+      fafp_mensura:n('fafp_mensura'),fafp_covadis:n('fafp_covadis'),fafp_topo:n('fafp_topo'),fafp_sglk:n('fafp_sglk')});
+  }
+  while(months.length<12)months.push({month:['January','February','March','April','May','June','July','August','September','October','November','December'][months.length],cap_total:0,planifies:0,dispo_total:0,taux_occup:0});
+  return months;
+}
+async function loadOccupData(){
+  const res=await fetch(OCCUP_FILE);
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const buf=await res.arrayBuffer();
+  const wb=XLSX.read(buf,{type:'array',cellDates:true});
+  const ws=wb.Sheets[OCCUP_SHEET];
+  if(!ws)throw new Error('Onglet "'+OCCUP_SHEET+'" introuvable');
+  const ref=XLSX.utils.decode_range(ws['!ref']);
+  const rows=[];
+  for(let r=0;r<=Math.min(ref.e.r,30);r++){const row=[];for(let c=0;c<=ref.e.c;c++){const cell=ws[XLSX.utils.encode_cell({r,c})];row.push(cell?cell.v:null)}rows.push(row)}
+  const rawDate=rows[0]?.[2];let lu='—';
+  if(rawDate instanceof Date)lu=String(rawDate.getDate()).padStart(2,'0')+'/'+String(rawDate.getMonth()+1).padStart(2,'0')+'/'+rawDate.getFullYear();
+  else if(typeof rawDate==='number'){const d=XLSX.SSF.parse_date_code(rawDate);lu=String(d.d).padStart(2,'0')+'/'+String(d.m).padStart(2,'0')+'/'+d.y}
+  const months=parseOccupRows(rows);
+  _occupMonths=months;
+  _occupLu=lu;
+  return {months,lu};
+}
+async function loadOccup(){
+  window._ol=true;
+  try{
+    let months,lu;
+    if(window.EMBEDDED_DATA&&window.EMBEDDED_DATA.occup){
+      months=window.EMBEDDED_DATA.occup;
+      lu=window.EMBEDDED_DATA.occupLu||'—';
+    }else{
+      const d=await loadOccupData();
+      months=d.months;lu=d.lu;
+    }
+    _occupMonths=months;
+    if(_selectedOccupMois===null)_selectedOccupMois=currentMonthIdx();
+    renderOccup(months,lu);
+  }catch(err){
+    document.getElementById('o-content').innerHTML='<div class="ebox"><h3>Fichier non trouvé</h3><p>Déploie le fichier avec les autres :</p><code>Synthèse Tx Occup formateur 2025.xlsx</code><p style="margin-top:10px;color:#fb0909;font-size:12px">'+err.message+'</p></div>';
+  }
+}
+async function loadBooking(){window._bl=true;const err=await loadExcel((g,lu)=>renderBooking(g,lu));if(err)errBox(err,'b-content');}
+async function loadRevenu(){window._rl=true;const err=await loadExcel((g,lu)=>renderRevenu(g,lu));if(err)errBox(err,'r-content');}
+async function loadProj(){const err=await loadExcel((g,lu)=>renderProj(g,lu));if(err)errBox(err,'proj-content');}
+function renderProj(groups,lu){
+  document.getElementById('proj-update').textContent='MàJ : '+lu;
+  const total=groups['Total général'];
+  const G3=BU_NAMES.map(n=>({name:n,data:groups[n]}));
+  const lm=lmCompleted(),nM=lm+1;
+  const APO='&rsquo;';
+
+  // ── Projection : taux d'atteinte appliqué à la saisonnalité budgétaire ──
+  // ratio = réel cumulé / budget cumulé (mois écoulés) ; mois futur = budget x ratio
+  function computeProj(data,fActual,fBudget,fLE2){
+    let sa=0,sb=0;
+    for(let i=0;i<nM;i++){sa+=data[i][fActual]||0;sb+=data[i][fBudget]||0;}
+    const ratio=sb>0?sa/sb:1;
+    const monthly=[],cumReal=[],cumProj=[],cumBudg=[],cumLE2=[];
+    let cr=0,cp=0,cb=0,cl2=0,lastReal=null;
+    for(let i=0;i<12;i++){
+      const b=data[i][fBudget]||0;cb+=b;cumBudg.push(cb);
+      if(fLE2){cl2+=data[i][fLE2]||0;cumLE2.push(cl2);}
+      if(i<nM&&(data[i][fActual]||0)>0){
+        const a=data[i][fActual];monthly.push(a);cr+=a;cp=cr;
+        cumReal.push(cr);cumProj.push(null);lastReal=i;
+      }else{
+        const v=Math.round(b*ratio);monthly.push(v);cp+=v;
+        cumReal.push(null);cumProj.push(cp);
+      }
+    }
+    if(lastReal!=null)cumProj[lastReal]=cumReal[lastReal]; // jonction visuelle
+    return{ratio,monthly,cumReal,cumProj,cumBudg,cumLE2,finalProj:cp,finalBudg:cb,finalLE2:cl2,lastReal};
+  }
+
+  const B=computeProj(total,'actual_booking','budget_booking','le2_booking');
+  const R=computeProj(total,'actual_revenu','budget_revenu','le3_revenu');
+  const ppb=B.finalBudg>0?Math.round(B.finalProj/B.finalBudg*1000)/10:0;
+  const ppr=R.finalBudg>0?Math.round(R.finalProj/R.finalBudg*1000)/10:0;
+  const plb=B.finalLE2>0?Math.round(B.finalProj/B.finalLE2*1000)/10:0;
+  const plr=R.finalLE2>0?Math.round(R.finalProj/R.finalLE2*1000)/10:0;
+
+  const kpiProj=(label,P,p,pl)=>'<div class="kpi '+pc(p)+'" onclick="projSelectBu(-1)" style="cursor:pointer;"><div class="kpi-g">'+label+' projeté fin d'+APO+'année <span style="font-size:11px;color:var(--fg-dim);">▾ graphique</span></div><div class="kpi-v">'+fmt2(P.finalProj)+'</div><div class="kpi-s">'+pill(p)+'<span>vs budget '+fmt(P.finalBudg)+' · écart '+fmtE(P.finalProj-P.finalBudg)+' · rythme '+Math.round(P.ratio*1000)/10+'%</span></div><div class="kpi-s">'+pill(pl)+'<span>vs '+(label==='Revenu'?'LE3':'LE2')+' '+fmt(P.finalLE2)+' · écart '+fmtE(P.finalProj-P.finalLE2)+'</span></div></div>';
+
+  let h='<div class="slabel">Projection au 31 décembre 2026 — Total général</div>';
+  h+='<div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:6px;">'+kpiProj('Booking',B,ppb,plb)+kpiProj('Revenu',R,ppr,plr)+'</div>';
+  h+='<div style="font-size:11px;color:var(--fg-dim);margin-bottom:20px;">Méthode : rythme actuel (réel cumulé / budget cumulé à fin '+MS[lm]+') appliqué au budget de chaque mois restant — la projection suit la saisonnalité budgétaire.</div>';
+
+  // Stocker les projections BU pour les graphiques au clic
+  const _buProj=G3.map(g=>({
+    name:g.name,
+    B:computeProj(g.data,'actual_booking','budget_booking','le2_booking'),
+    R:computeProj(g.data,'actual_revenu','budget_revenu','le3_revenu')
+  }));
+
+  // KPI par BU — deux lignes par BU : Booking + Revenu
+  h+='<div class="slabel">Projection par Business Unit</div>';
+  h+='<div id="proj-bu-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px;">';
+  _buProj.forEach((g,idx)=>{
+    const ppb2=g.B.finalBudg>0?Math.round(g.B.finalProj/g.B.finalBudg*1000)/10:0;
+    const ppr2=g.R.finalBudg>0?Math.round(g.R.finalProj/g.R.finalBudg*1000)/10:0;
+    const plb2=g.B.finalLE2>0?Math.round(g.B.finalProj/g.B.finalLE2*1000)/10:0;
+    const plr2=g.R.finalLE2>0?Math.round(g.R.finalProj/g.R.finalLE2*1000)/10:0;
+    h+='<div onclick="projSelectBu('+idx+')" id="proj-bu-card-'+idx+'" style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;cursor:pointer;transition:border-color .15s;">';
+    h+='<div style="font-size:13px;font-weight:600;color:var(--fg);margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:8px;">'+g.name+' <span style="font-size:11px;color:var(--fg-dim);">▾ graphique</span></div>';
+    h+='<div style="margin-bottom:8px;">';
+    h+='<div style="font-size:11px;color:var(--fg-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px;">Booking projeté</div>';
+    h+='<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-size:18px;font-weight:700;color:#5f9613;">'+fmt2(g.B.finalProj)+'</span>'+pill(ppb2)+'</div>';
+    h+='<div style="font-size:11px;color:var(--fg-dim);margin-top:2px;">vs budget '+fmt(g.B.finalBudg)+' · écart '+fmtE(g.B.finalProj-g.B.finalBudg)+'</div>';
+    h+='<div style="font-size:11px;color:#a78bfa;margin-top:2px;">vs LE2 '+fmt(g.B.finalLE2)+' · '+plb2+'% · écart '+fmtE(g.B.finalProj-g.B.finalLE2)+'</div>';
+    h+='</div>';
+    h+='<div style="border-top:1px solid var(--border);padding-top:8px;">';
+    h+='<div style="font-size:11px;color:var(--fg-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px;">Revenu projeté</div>';
+    h+='<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-size:18px;font-weight:700;color:#db8814;">'+fmt2(g.R.finalProj)+'</span>'+pill(ppr2)+'</div>';
+    h+='<div style="font-size:11px;color:var(--fg-dim);margin-top:2px;">vs budget '+fmt(g.R.finalBudg)+' · écart '+fmtE(g.R.finalProj-g.R.finalBudg)+'</div>';
+    h+='<div style="font-size:11px;color:#a78bfa;margin-top:2px;">vs LE3 '+fmt(g.R.finalLE2)+' · '+plr2+'% · écart '+fmtE(g.R.finalProj-g.R.finalLE2)+'</div>';
+    h+='</div></div>';
+  });
+  h+='</div>';
+  // Panel graphique BU (apparaît au clic)
+  // Construire les boutons nav du panel (Total + BUs)
+  const navBtns=['Total général'].concat(_buProj.map(g=>g.name)).map((lbl,i)=>
+    '<button id="proj-nav-'+i+'" onclick="projSelectBu('+(i-1)+')" style="padding:5px 12px;font-size:12px;border-radius:4px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--fg-muted);white-space:nowrap;">'+lbl+'</button>'
+  ).join('');
+  h+='<div id="proj-bu-panel" style="display:none;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:20px;">';
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">';
+  h+='<div style="display:flex;gap:6px;flex-wrap:wrap;">'+navBtns+'</div>';
+  h+='<button onclick="projCloseBu()" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--fg-muted);">✕</button>';
+  h+='</div>';
+  h+='<div class="chart-grid" style="grid-template-columns:1fr 1fr;">';
+  h+='<div class="cc"><div class="ct">Booking cumulé<div class="leg"><div class="li2"><div class="ld" style="background:rgba(167,139,250,.85)"></div>LE2</div><div class="li2"><div class="ld" style="background:rgba(77,124,254,.7)"></div>Budget</div><div class="li2"><div class="ld" style="background:#5f9613"></div>Réel</div><div class="li2"><div class="ld" style="background:rgba(95,150,19,.4);border:1px dashed #5f9613"></div>Projection</div></div></div><div class="cw"><canvas id="proj-bu-c1"></canvas></div></div>';
+  h+='<div class="cc"><div class="ct">Revenu cumulé<div class="leg"><div class="li2"><div class="ld" style="background:rgba(167,139,250,.85)"></div>LE3</div><div class="li2"><div class="ld" style="background:rgba(77,124,254,.7)"></div>Budget</div><div class="li2"><div class="ld" style="background:#db8814"></div>Réel</div><div class="li2"><div class="ld" style="background:rgba(219,136,20,.4);border:1px dashed #db8814"></div>Projection</div></div></div><div class="cw"><canvas id="proj-bu-c2"></canvas></div></div>';
+  h+='</div></div>';
+
+  // Stocker _buProj dans window pour y accéder depuis projSelectBu
+
+  // Tableaux mensuels
+  const GC='grid-template-columns:80px 1fr 1fr 1fr 1fr 1fr 1fr';
+  const mTable=(label,P,data,fActual,fBudget,fLE2,realColor,projColor)=>{
+    let t='<div class="slabel" style="margin-top:20px;">Détail mensuel — '+label+'</div><div class="tcard"><div class="th" style="'+GC+'"><span>Mois</span><span class="nr">'+(label==='Revenu'?'LE3':'LE2')+'</span><span class="nr">Budget</span><span class="nr">Réel</span><span class="nr">Projection</span><span class="nr">Écart proj/'+(label==='Revenu'?'LE3':'LE2')+'</span><span class="nr">Écart proj/budget</span></div>';
+    for(let i=0;i<12;i++){
+      const isReal=i<nM&&(data[i][fActual]||0)>0;
+      const budg=data[i][fBudget]||0,le2=data[i][fLE2]||0,val=P.monthly[i],ec=val-budg,ecL=val-le2;
+      t+='<div class="tr" style="'+GC+'"><span style="color:'+(i<=lm?'var(--fg-sub)':'var(--fg-dim2)')+'">'+MS[i]+'</span><span class="nr" style="color:#a78bfa">'+fmt(le2)+'</span><span class="nr">'+fmt(budg)+'</span><span class="nr" style="color:'+(isReal?realColor:'var(--fg-dim2)')+'">'+(isReal?fmt(data[i][fActual]):'—')+'</span><span class="nr" style="color:'+(isReal?realColor:projColor)+'">'+fmt(val)+'</span><span class="nr" style="color:'+(ecL>=0?'#5f9613':'#fb0909')+'">'+fmtE(ecL)+'</span><span class="nr" style="color:'+(ec>=0?'#5f9613':'#fb0909')+'">'+fmtE(ec)+'</span></div>';
+    }
+    return t+'</div>';
+  };
+  h+=mTable('Booking',B,total,'actual_booking','budget_booking','le2_booking','#5f9613','rgba(95,150,19,.7)');
+  h+='<div style="height:16px"></div>';
+  h+=mTable('Revenu',R,total,'actual_revenu','budget_revenu','le3_revenu','#db8814','rgba(219,136,20,.7)');
+  h+='<div style="height:32px"></div>';
+
+  document.getElementById('proj-content').innerHTML=h;
+  const o=gOpt();
+  const mkChart=(id,P,realColor,projColor,leL)=>new Chart(document.getElementById(id).getContext('2d'),{type:'line',data:{labels:MS,datasets:[
+    {label:leL||'LE2',data:P.cumLE2,borderColor:'rgba(167,139,250,.9)',backgroundColor:'transparent',borderWidth:2,borderDash:[2,3],pointRadius:0,tension:.3,fill:false},
+    {label:'Budget',data:P.cumBudg,borderColor:'rgba(77,124,254,.85)',backgroundColor:'transparent',borderWidth:2,borderDash:[5,4],pointRadius:0,tension:.3,fill:false},
+    {label:'Réel',data:P.cumReal,borderColor:realColor,borderWidth:2.5,pointRadius:3,tension:.3,fill:false},
+    {label:'Projection',data:P.cumProj,borderColor:projColor,borderWidth:2,borderDash:[6,3],pointRadius:3,pointStyle:'triangle',tension:.3,fill:false}
+  ]},options:o});
+  // Exposer _buProj et total dans window pour les graphiques au clic
+  window._projBuData=_buProj;
+  window._projTotalData={B,R};
+  window._projMkChart=mkChart;
+  // Ouvrir le panel sur Total général par défaut au premier chargement
+  setTimeout(()=>{ if(!document.getElementById('proj-bu-panel').style.display||document.getElementById('proj-bu-panel').style.display==='none')projSelectBu(-1); },80);
+}
+let _projBuCharts=[null,null];
+function projSelectBu(idx){
+  const data=window._projBuData;
+  const tot=window._projTotalData;
+  if(!data||!tot)return;
+  // Highlight cartes BU
+  [0,1,2].forEach(i=>{
+    const c=document.getElementById('proj-bu-card-'+i);
+    if(c)c.style.borderColor=i===idx?'var(--accent)':'var(--border)';
+  });
+  // Highlight boutons nav (idx=-1 => nav 0, idx=0 => nav 1, etc.)
+  [0,1,2,3].forEach(i=>{
+    const b=document.getElementById('proj-nav-'+i);
+    if(!b)return;
+    const active=i===idx+1;
+    b.style.background=active?'var(--accent)':'transparent';
+    b.style.color=active?'#fff':'var(--fg-muted)';
+    b.style.borderColor=active?'var(--accent)':'var(--border)';
+  });
+  // Afficher panel
+  document.getElementById('proj-bu-panel').style.display='block';
+  // Détruire anciens charts
+  _projBuCharts.forEach(c=>{if(c)c.destroy();});
+  const B=idx===-1?tot.B:data[idx].B;
+  const R=idx===-1?tot.R:data[idx].R;
+  setTimeout(()=>{
+    _projBuCharts[0]=window._projMkChart('proj-bu-c1',B,'#5f9613','rgba(95,150,19,.6)','LE2');
+    _projBuCharts[1]=window._projMkChart('proj-bu-c2',R,'#db8814','rgba(219,136,20,.6)','LE3');
+  },30);
+}
+function projCloseBu(){
+  document.getElementById('proj-bu-panel').style.display='none';
+  [0,1,2].forEach(i=>{
+    const c=document.getElementById('proj-bu-card-'+i);
+    if(c)c.style.borderColor='var(--border)';
+  });
+  _projBuCharts.forEach(c=>{if(c)c.destroy();});
+  _projBuCharts=[null,null];
+}
+// ── Thème dark / light ──
+function _applyTheme(theme){
+  document.documentElement.setAttribute('data-theme',theme);
+  var btn=document.getElementById('theme-toggle');
+  if(btn)btn.textContent=theme==='dark'?'☀️':'🌙';
+  // Re-rendre l'onglet mois en cours si actif (charts Chart.js ne se mettent pas à jour seuls)
+  var moisPane=document.getElementById('tab-mois');
+  if(moisPane&&moisPane.classList.contains('active')){loadMois();}
+}
+function toggleTheme(){
+  var cur=document.documentElement.getAttribute('data-theme')||'dark';
+  var next=cur==='dark'?'light':'dark';
+  localStorage.setItem('sg_theme',next);
+  _applyTheme(next);
+}
+(function(){
+  var saved=localStorage.getItem('sg_theme');
+  var prefersDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches;
+  _applyTheme(saved||(prefersDark?'dark':'light'));
+})();
+</script>
+<!-- MODAL BU DETAIL -->
+<div class="modal-overlay" id="bu-modal" onclick="if(event.target===this)closeBuModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title"></div>
+      <button class="modal-close" onclick="closeBuModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+</body></html>
